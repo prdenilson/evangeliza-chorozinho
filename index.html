@@ -12,7 +12,6 @@
     <meta name="description" content="Site oficial do Conselho de Pastores de Chorozinho. Unidade, comunhão e cooperação pelo Reino de Deus.">
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -50,7 +49,6 @@
             min-height: 90px;
             margin: auto;
             padding: 12px 25px;
-
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -166,12 +164,14 @@
         main {
             flex: 1;
             width: 100%;
+            display: flex;
         }
 
         .welcome {
+            flex: 1;
+            width: 100%;
             min-height: 570px;
             padding: 65px 20px;
-
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -179,16 +179,9 @@
             text-align: center;
         }
 
-        .main-logo {
-            width: 190px;
-            height: 190px;
-            object-fit: contain;
-            margin-bottom: 25px;
-        }
-
         .welcome h2 {
             font-family: Georgia, serif;
-            font-size: clamp(27px, 5vw, 39px);
+            font-size: clamp(38px, 6vw, 58px);
             font-weight: normal;
             color: var(--dark);
             letter-spacing: .3px;
@@ -199,7 +192,7 @@
         }
 
         .welcome .subtitle {
-            margin-top: 13px;
+            margin-top: 18px;
             color: #8b7958;
             font-size: 12px;
             letter-spacing: 2px;
@@ -207,28 +200,29 @@
         }
 
         .gold-line {
-            width: 65px;
+            width: 75px;
             height: 3px;
             background: var(--gold);
-            margin: 25px auto;
+            margin: 30px auto;
         }
 
         .welcome .message {
             max-width: 550px;
             color: var(--muted);
             font-family: Georgia, serif;
-            font-size: 17px;
+            font-size: 19px;
             line-height: 1.8;
         }
 
         /* RODAPÉ */
 
         .footer {
+            position: relative;
             background: var(--dark);
             border-top: 3px solid var(--gold);
             color: white;
             text-align: center;
-            padding: 27px 15px;
+            padding: 27px 230px 27px 15px;
         }
 
         .footer h3 {
@@ -257,6 +251,45 @@
             color: #898278;
             font-size: 10px;
             margin-top: 18px;
+        }
+
+        /* BOTÃO ADMINISTRATIVO */
+
+        .admin-link {
+            position: absolute;
+            right: 30px;
+            bottom: 25px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            padding: 13px 20px;
+            background: var(--blue);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+            transition: all .25s ease;
+        }
+
+        .admin-link:hover {
+            background: #244b79;
+            color: #ffffff;
+            border-color: #e1c995;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .35);
+        }
+
+        .admin-link .lock {
+            font-size: 15px;
         }
 
         /* RESPONSIVIDADE */
@@ -303,7 +336,22 @@
             .welcome {
                 min-height: 510px;
             }
+        }
 
+        @media (max-width: 600px) {
+
+            .footer {
+                padding: 25px 15px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .admin-link {
+                position: static;
+                margin-top: 22px;
+                align-self: center;
+            }
         }
 
         @media (max-width: 480px) {
@@ -326,22 +374,29 @@
                 letter-spacing: .6px;
             }
 
-            .main-logo {
-                width: 155px;
-                height: 155px;
-            }
-
             .welcome {
                 min-height: 480px;
                 padding: 45px 20px;
             }
 
-            .welcome .message {
-                font-size: 15px;
+            .welcome h2 {
+                font-size: 36px;
             }
 
-        }
+            .welcome .subtitle {
+                font-size: 10px;
+                letter-spacing: 1.3px;
+            }
 
+            .welcome .message {
+                font-size: 16px;
+            }
+
+            .admin-link {
+                font-size: 10px;
+                padding: 12px 17px;
+            }
+        }
     </style>
 
 </head>
@@ -365,7 +420,6 @@
 
             </a>
 
-
             <button
                 class="menu-toggle"
                 id="menuToggle"
@@ -375,7 +429,6 @@
             >
                 ☰
             </button>
-
 
             <nav class="navigation" id="navigation">
 
@@ -410,18 +463,11 @@
 
     </header>
 
-
     <!-- CONTEÚDO PRINCIPAL -->
 
     <main>
 
         <section class="welcome">
-
-            <img
-                src="./logocopac.jpeg"
-                alt="Símbolo do Conselho de Pastores de Chorozinho"
-                class="main-logo"
-            >
 
             <h2>
                 Bem-vindo ao <span>COPAC</span>
@@ -443,7 +489,6 @@
 
     </main>
 
-
     <!-- RODAPÉ -->
 
     <footer class="footer">
@@ -463,11 +508,11 @@
         </p>
 
         <a href="painelmural.html" class="admin-link">
-            🔒 ACESSO ADMINISTRATIVO
+            <span class="lock">🔒</span>
+            ACESSO ADMINISTRATIVO
         </a>
-        
-    </footer>
 
+    </footer>
 
     <!-- FUNCIONAMENTO DO MENU -->
 
