@@ -2,135 +2,272 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17365d">
-  <title>Acompanhamento | Evangeliza Chorozinho</title>
-  <meta name="description" content="Painel de acompanhamento das pessoas alcançadas pelo Evangeliza Chorozinho.">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --navy: #17365d;
-      --navy-dark: #102844;
-      --gold: #c9b58a;
-      --paper: #f8f6f2;
-      --white: #ffffff;
-      --ink: #20242a;
-      --muted: #6e747c;
-      --line: #e7e2d8;
-      --green: #236447;
-      --red: #a13b36;
-      --shadow: 0 12px 32px rgba(22, 37, 54, .08);
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.55; }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    .hidden { display: none !important; }
-    .topbar { background: var(--navy); color: var(--white); border-bottom: 4px solid var(--gold); }
-    .topbar-inner { width: min(1180px, calc(100% - 36px)); margin: auto; min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-    .brand { display: flex; align-items: center; gap: 13px; }
-    .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: var(--gold); font-family: Georgia, serif; font-size: 21px; }
-    .brand h1 { margin: 0; font-family: Georgia, serif; font-size: 22px; font-weight: normal; line-height: 1.15; }
-    .brand p { margin: 4px 0 0; font-size: 10px; letter-spacing: 1.1px; color: #e0e5eb; }
-    .top-actions { display: flex; align-items: center; gap: 10px; }
-    .top-actions a, .top-actions button { color: white; background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 7px; padding: 9px 12px; font-size: 12px; text-decoration: none; }
-    .wrap { width: min(1180px, calc(100% - 36px)); margin: 30px auto 60px; }
-    .intro { margin-bottom: 22px; }
-    .eyebrow { color: #9a7b40; font-weight: 700; letter-spacing: 1.6px; font-size: 11px; text-transform: uppercase; }
-    .intro h2 { margin: 6px 0 5px; font-family: Georgia, serif; font-size: clamp(27px, 4vw, 36px); font-weight: normal; color: var(--navy-dark); }
-    .intro p { color: var(--muted); margin: 0; max-width: 760px; }
-    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
-    .stat { background: white; border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; color: var(--muted); font-size: 12px; }
-    .stat strong { color: var(--navy); font-size: 15px; margin-right: 4px; }
-    .toolbar { display: flex; gap: 12px; align-items: center; margin: 22px 0; }
-    .search { flex: 1; position: relative; }
-    .search input { width: 100%; padding: 14px 16px 14px 43px; border: 1px solid #d8d2c7; border-radius: 9px; outline: none; background: white; }
-    .search input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(23,54,93,.10); }
-    .search span { position: absolute; left: 15px; top: 10px; font-size: 19px; color: var(--muted); }
-    .result-count { white-space: nowrap; font-size: 12px; color: var(--muted); }
-    .group { margin: 25px 0 30px; }
-    .group-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--navy); font-family: Georgia, serif; font-weight: normal; font-size: 21px; }
-    .group-heading span { font-family: Arial, sans-serif; font-size: 11px; color: var(--muted); background: #eee9df; padding: 4px 8px; border-radius: 20px; }
-    .people-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .person-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: white; box-shadow: 0 3px 12px rgba(0,0,0,.025); }
-    .person-main { min-width: 0; }
-    .person-name { display: inline-block; padding: 0; border: 0; background: none; color: var(--navy); text-align: left; font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-color: rgba(23,54,93,.35); text-underline-offset: 3px; }
-    .person-name:hover { color: #9a7b40; }
-    .person-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 7px; color: var(--muted); font-size: 11px; }
-    .person-meta b { color: #505862; font-weight: 700; }
-    .phone-link { color: #188653; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-    .phone-link:hover { color: #116c42; }
-    .wa-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; padding: 9px 10px; color: #fff; background: #188653; text-decoration: none; font-size: 11px; font-weight: 700; }
-    .wa-link:hover { background: #116c42; }
-    .no-phone { flex: 0 0 auto; color: #999; font-size: 10px; }
-    .empty-state { padding: 30px; text-align: center; color: var(--muted); background: white; border: 1px dashed var(--line); border-radius: 10px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17365d">
+<title>Acompanhamento | Evangeliza Chorozinho</title>
+<meta name="description" content="Painel de acompanhamento das pessoas alcançadas pelo Evangeliza Chorozinho.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    /* FICHA INDIVIDUAL */
-    .back-button { border: 1px solid #c8c2b8; border-radius: 7px; background: white; color: var(--navy); padding: 10px 14px; font-weight: 700; font-size: 12px; margin-bottom: 18px; }
-    .profile-card, .history-card { background: white; border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
-    .profile-card { padding: 24px; }
-    .profile-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; }
-    .profile-head h2 { margin: 2px 0 4px; color: var(--navy); font-family: Georgia, serif; font-weight: normal; font-size: 29px; }
-    .profile-head p { margin: 0; color: var(--muted); font-size: 12px; }
-    .profile-wa { display: inline-flex; align-items: center; gap: 8px; background: #188653; color: white; padding: 11px 15px; border-radius: 7px; text-decoration: none; font-weight: 700; font-size: 13px; }
-    .profile-data { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 11px; margin-top: 22px; }
-    .data-item { background: #f7f5f0; border-radius: 8px; padding: 11px 12px; min-width: 0; }
-    .data-item small { display: block; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; font-size: 9px; font-weight: 700; }
-    .data-item strong { display: block; color: #303943; font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
-    .history-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 18px; margin-top: 18px; align-items: start; }
-    .history-card { padding: 21px; }
-    .history-card h3 { margin: 0 0 4px; font-family: Georgia, serif; color: var(--navy); font-size: 22px; font-weight: normal; }
-    .subtext { margin: 0 0 17px; color: var(--muted); font-size: 12px; }
-    .field { margin: 13px 0; }
-    .field label { display: block; margin-bottom: 6px; color: #4f5660; font-size: 11px; font-weight: 700; }
-    .field input, .field select, .field textarea { width: 100%; border: 1px solid #d8d2c7; border-radius: 7px; padding: 11px 12px; background: white; color: var(--ink); outline: none; font-size: 13px; }
-    .field textarea { min-height: 105px; resize: vertical; }
-    .save-button { width: 100%; border: 0; border-radius: 7px; padding: 13px; background: var(--navy); color: white; font-weight: 700; }
-    .save-button:hover { background: var(--navy-dark); }
-    .save-button:disabled { opacity: .55; cursor: wait; }
-    .history-list { display: grid; gap: 11px; }
-    .history-entry { border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 13px 14px; background: #fffefa; }
-    .history-entry-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .history-entry strong { color: var(--navy); font-size: 13px; }
-    .history-entry time { color: var(--muted); font-size: 11px; }
-    .history-tags { margin: 5px 0 7px; color: #8b6d35; font-size: 10px; font-weight: 700; }
-    .history-entry p { margin: 0; white-space: pre-wrap; color: #4f5660; font-size: 12px; }
-    .history-empty { border: 1px dashed #d5cec1; background: #faf9f6; color: var(--muted); padding: 24px 15px; text-align: center; border-radius: 8px; font-size: 12px; }
-    .notice { margin-top: 14px; padding: 11px 13px; border-radius: 7px; font-size: 12px; display: none; }
-    .notice.ok { display: block; color: #185b3b; background: #e8f4ec; }
-    .notice.error { display: block; color: #8e2e2a; background: #fbeceb; }
-    .login-wrap { width: min(460px, calc(100% - 32px)); margin: 60px auto; }
-    .login-card { background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 28px; }
-    .login-card h2 { font-family: Georgia, serif; font-size: 27px; font-weight: normal; color: var(--navy); margin: 0 0 5px; }
-    .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
-    .login-card .field { margin: 15px 0; }
-    .login-error { color: var(--red); font-size: 12px; margin-top: 12px; }
-    .footer { text-align: center; padding: 25px 15px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); }
-    @media (max-width: 760px) {
-      .topbar-inner { min-height: 74px; width: calc(100% - 26px); }
-      .brand-mark { width: 41px; height: 41px; font-size: 18px; }
-      .brand h1 { font-size: 18px; }
-      .brand p { font-size: 8px; letter-spacing: .6px; }
-      .top-actions a { display: none; }
-      .wrap { width: calc(100% - 26px); margin-top: 22px; }
-      .people-grid { grid-template-columns: 1fr; }
-      .person-card { padding: 13px; }
-      .profile-data { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .history-layout { grid-template-columns: 1fr; }
-      .profile-card, .history-card { padding: 17px; }
-      .profile-head h2 { font-size: 25px; }
-      .toolbar { align-items: stretch; }
-    }
-    @media (max-width: 420px) {
-      .topbar-inner { align-items: flex-start; padding: 12px 0; }
-      .top-actions button { padding: 7px 8px; font-size: 10px; }
-      .person-card { align-items: flex-start; }
-      .wa-link { padding: 8px; font-size: 10px; }
-      .result-count { display: none; }
-    }
-  </style>
+<style>
+:root {
+  --navy:#17365d;
+  --navy-dark:#102844;
+  --gold:#c9b58a;
+  --paper:#f8f6f2;
+  --white:#fff;
+  --ink:#20242a;
+  --muted:#6e747c;
+  --line:#e7e2d8;
+  --green:#188653;
+  --red:#a13b36;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;line-height:1.5;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+
+.topbar {
+  background:var(--navy);color:white;border-bottom:4px solid var(--gold);
+}
+.topbar-inner {
+  width:min(1180px,calc(100% - 32px));margin:auto;
+  min-height:78px;display:flex;align-items:center;
+  justify-content:space-between;gap:15px;
+}
+.brand {display:flex;align-items:center;gap:12px}
+.brand-mark {
+  width:45px;height:45px;border:1px solid #ffffff66;
+  border-radius:50%;display:grid;place-items:center;
+  color:var(--gold);font:22px Georgia,serif;
+}
+.brand h1 {font:normal 21px Georgia,serif;margin:0}
+.brand p {font-size:9px;letter-spacing:1px;margin:4px 0 0;color:#e0e5eb}
+.top-actions {display:flex;gap:9px}
+.top-actions a,.top-actions button {
+  color:white;background:transparent;border:1px solid #ffffff66;
+  border-radius:7px;padding:9px 12px;text-decoration:none;font-size:12px;
+}
+.wrap {width:min(1180px,calc(100% - 32px));margin:30px auto 55px}
+.eyebrow {
+  color:#9a7b40;font-weight:bold;letter-spacing:1.5px;
+  font-size:10px;text-transform:uppercase;
+}
+.intro h2 {
+  margin:6px 0;color:var(--navy-dark);
+  font:normal clamp(27px,4vw,36px) Georgia,serif;
+}
+.intro p {margin:0;color:var(--muted);max-width:760px;font-size:14px}
+
+/* RELATÓRIO */
+.report-title {
+  margin:25px 0 12px;color:var(--navy);
+  font:normal 21px Georgia,serif;
+}
+.stats {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
+}
+.stat {
+  background:white;border:1px solid var(--line);
+  border-radius:10px;padding:15px;min-width:0;
+}
+.stat small {
+  display:block;color:var(--muted);font-size:10px;
+  text-transform:uppercase;letter-spacing:.5px;font-weight:bold;
+}
+.stat strong {
+  display:block;color:var(--navy);font-size:27px;margin-top:5px;
+}
+.stat.accept strong {color:var(--green)}
+.stat.refuse strong {color:var(--red)}
+
+/* LISTA */
+.toolbar {
+  display:flex;gap:12px;align-items:center;margin:25px 0 16px;
+}
+.search {flex:1;position:relative}
+.search span {
+  position:absolute;left:14px;top:10px;color:var(--muted);font-size:19px;
+}
+.search input {
+  width:100%;padding:13px 14px 13px 40px;
+  border:1px solid #d8d2c7;border-radius:8px;background:white;outline:none;
+}
+.search input:focus,.field input:focus,.field select:focus,
+.field textarea:focus {
+  border-color:var(--navy);box-shadow:0 0 0 3px #17365d18;
+}
+.result-count {font-size:12px;color:var(--muted);white-space:nowrap}
+.people-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.person-card {
+  background:white;border:1px solid var(--line);border-radius:10px;
+  padding:16px;display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
+}
+.person-main {min-width:0}
+.person-name {
+  display:block;border:0;padding:0;background:none;
+  color:var(--navy);font-size:17px;font-weight:bold;
+  text-align:left;text-decoration:underline;
+  text-decoration-color:#17365d55;text-underline-offset:3px;
+}
+.person-name:hover {color:#9a7b40}
+.person-phone {margin-top:7px;font-size:13px}
+.phone-link {color:var(--green);font-weight:bold}
+.person-meta {
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;
+  color:var(--muted);font-size:11px;
+}
+.status {
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  font-size:10px;font-weight:bold;white-space:nowrap;
+}
+.status.yes {background:#e7f4eb;color:#17613d}
+.status.no {background:#f9eae8;color:#92332d}
+.status.unknown {background:#eeeae2;color:#6e747c}
+.wa-button {
+  flex-shrink:0;background:var(--green);color:white;
+  text-decoration:none;padding:9px 11px;border-radius:7px;
+  font-size:11px;font-weight:bold;
+}
+.no-phone {font-size:10px;color:#999}
+.empty-state {
+  padding:30px;text-align:center;color:var(--muted);
+  background:white;border:1px dashed var(--line);border-radius:10px;
+}
+
+/* FICHA */
+.back-button {
+  border:1px solid #c8c2b8;border-radius:7px;background:white;
+  color:var(--navy);padding:10px 14px;font-weight:bold;
+  font-size:12px;margin-bottom:18px;
+}
+.profile-card,.history-card {
+  background:white;border:1px solid var(--line);
+  border-radius:12px;padding:22px;
+}
+.profile-head {
+  display:flex;justify-content:space-between;
+  align-items:flex-start;flex-wrap:wrap;gap:15px;
+}
+.profile-head h2 {
+  margin:3px 0;color:var(--navy);
+  font:normal 29px Georgia,serif;
+}
+.profile-head p {margin:0;color:var(--muted);font-size:12px}
+.profile-wa {
+  display:inline-block;background:var(--green);color:white;
+  padding:11px 14px;border-radius:7px;text-decoration:none;
+  font-size:12px;font-weight:bold;
+}
+.profile-data {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;margin-top:20px;
+}
+.data-item {background:#f7f5f0;border-radius:8px;padding:12px;min-width:0}
+.data-item small {
+  display:block;color:var(--muted);font-size:9px;
+  text-transform:uppercase;letter-spacing:.6px;font-weight:bold;
+}
+.data-item strong {
+  display:block;margin-top:4px;font-size:13px;
+  color:#303943;overflow-wrap:anywhere;
+}
+.history-layout {
+  display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  gap:17px;margin-top:18px;align-items:start;
+}
+.history-card h3 {
+  margin:0 0 4px;color:var(--navy);
+  font:normal 22px Georgia,serif;
+}
+.subtext {margin:0 0 17px;color:var(--muted);font-size:12px}
+.field {margin:13px 0}
+.field label {
+  display:block;margin-bottom:6px;color:#4f5660;
+  font-size:11px;font-weight:bold;
+}
+.field input,.field select,.field textarea {
+  width:100%;border:1px solid #d8d2c7;border-radius:7px;
+  padding:11px 12px;background:white;color:var(--ink);
+  outline:none;font-size:13px;
+}
+.field textarea {min-height:100px;resize:vertical}
+.save-button {
+  width:100%;border:0;border-radius:7px;padding:13px;
+  background:var(--navy);color:white;font-weight:bold;
+}
+.save-button:hover {background:var(--navy-dark)}
+.save-button:disabled {opacity:.55;cursor:wait}
+.history-list {display:grid;gap:11px}
+.history-entry {
+  border:1px solid var(--line);border-left:4px solid var(--gold);
+  border-radius:8px;padding:13px;background:#fffefa;
+}
+.history-entry-top {
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.history-entry strong {color:var(--navy);font-size:13px}
+.history-entry time {color:var(--muted);font-size:11px}
+.history-tags {margin:5px 0 7px;color:#8b6d35;font-size:10px;font-weight:bold}
+.history-entry p {margin:0;white-space:pre-wrap;color:#4f5660;font-size:12px}
+.history-empty {
+  border:1px dashed #d5cec1;background:#faf9f6;
+  color:var(--muted);padding:23px 14px;text-align:center;
+  border-radius:8px;font-size:12px;
+}
+.notice {margin-top:13px;padding:11px;border-radius:7px;font-size:12px;display:none}
+.notice.ok {display:block;color:#185b3b;background:#e8f4ec}
+.notice.error {display:block;color:#8e2e2a;background:#fbeceb}
+
+/* LOGIN E RODAPÉ */
+.login-wrap {width:min(460px,calc(100% - 32px));margin:60px auto}
+.login-card {
+  background:white;border:1px solid var(--line);
+  border-radius:13px;padding:27px;
+}
+.login-card h2 {
+  color:var(--navy);font:normal 27px Georgia,serif;margin:0 0 5px;
+}
+.login-card p {color:var(--muted);font-size:13px;margin:0 0 20px}
+.login-error {color:var(--red);font-size:12px;margin-top:12px}
+.footer {
+  text-align:center;padding:24px 12px;color:var(--muted);
+  font-size:11px;border-top:1px solid var(--line);
+}
+
+@media(max-width:850px) {
+  .stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .profile-data {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px) {
+  .topbar-inner {min-height:70px}
+  .brand h1 {font-size:17px}
+  .brand p {font-size:8px}
+  .top-actions a {display:none}
+  .people-grid {grid-template-columns:1fr}
+  .history-layout {grid-template-columns:1fr}
+  .profile-card,.history-card {padding:16px}
+  .profile-head h2 {font-size:25px}
+  .toolbar {align-items:stretch}
+}
+@media(max-width:430px) {
+  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat strong {font-size:23px}
+  .person-card {padding:13px}
+  .wa-button {padding:8px;font-size:10px}
+  .result-count {display:none}
+  .profile-data {grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
+
 <body>
 
 <header class="topbar">
@@ -153,7 +290,7 @@
   <div class="login-card">
     <div class="eyebrow">Área da equipe</div>
     <h2>Acesso ao acompanhamento</h2>
-    <p>Entre com seu e-mail e senha autorizados no projeto COPAC para consultar as fichas e registrar novos contatos.</p>
+    <p>Entre com seu e-mail e senha autorizados no projeto COPAC.</p>
     <form id="loginForm">
       <div class="field">
         <label for="loginEmail">E-mail</label>
@@ -170,30 +307,54 @@
 </section>
 
 <main id="appView" class="wrap hidden">
+
   <section id="listView">
     <div class="intro">
       <div class="eyebrow">Cuidado, contato e continuidade</div>
       <h2>Pessoas evangelizadas</h2>
-      <p>Encontre uma pessoa pelo nome ou telefone. Clique no nome para abrir sua ficha individual e registrar cada tentativa de contato.</p>
-      <div class="stats">
-        <div class="stat"><strong id="totalPeople">38</strong> registros importados</div>
-        <div class="stat"><strong id="totalGroups">9</strong> grupos por igreja</div>
+      <p>O nome e o telefone são as principais informações. Acesse a ficha individual para consultar os dados complementares e registrar o acompanhamento.</p>
+    </div>
+
+    <h3 class="report-title">Relatório geral</h3>
+    <div class="stats">
+      <div class="stat">
+        <small>Total de pessoas</small>
+        <strong id="totalPeople">—</strong>
+      </div>
+      <div class="stat accept">
+        <small>Aceitam visitas</small>
+        <strong id="totalYes">—</strong>
+      </div>
+      <div class="stat refuse">
+        <small>Não aceitam visitas</small>
+        <strong id="totalNo">—</strong>
+      </div>
+      <div class="stat">
+        <small>Com telefone</small>
+        <strong id="totalPhone">—</strong>
+      </div>
+      <div class="stat">
+        <small>Sem telefone</small>
+        <strong id="totalNoPhone">—</strong>
       </div>
     </div>
 
     <div class="toolbar">
       <div class="search">
         <span>⌕</span>
-        <input id="searchInput" type="search" placeholder="Pesquisar nome, telefone ou igreja..." autocomplete="off">
+        <input id="searchInput" type="search" placeholder="Pesquisar pelo nome ou telefone..." autocomplete="off">
       </div>
-      <div id="resultCount" class="result-count">38 pessoas</div>
+      <div id="resultCount" class="result-count">Carregando...</div>
     </div>
 
-    <div id="peopleList"></div>
+    <div id="peopleList">
+      <div class="empty-state">Carregando as pessoas cadastradas...</div>
+    </div>
   </section>
 
   <section id="detailView" class="hidden">
     <button id="backButton" class="back-button" type="button">← VOLTAR À LISTA</button>
+
     <article class="profile-card">
       <div class="profile-head">
         <div>
@@ -203,18 +364,36 @@
         </div>
         <a id="profileWhatsApp" class="profile-wa hidden" href="#" target="_blank" rel="noopener noreferrer">✆ ABRIR WHATSAPP</a>
       </div>
+
       <div class="profile-data">
-        <div class="data-item"><small>Telefone</small><strong id="profilePhone">Não informado</strong></div>
-        <div class="data-item"><small>Igreja que frequentou</small><strong id="profileChurch">Não informado</strong></div>
-        <div class="data-item"><small>Aceita receber visitas?</small><strong id="profileVisit">Não informado</strong></div>
-        <div class="data-item"><small>Igreja do evangelizador</small><strong id="profileEvangelizerChurch">Não informado</strong></div>
+        <div class="data-item">
+          <small>Telefone / WhatsApp</small>
+          <strong id="profilePhone">Não informado</strong>
+        </div>
+        <div class="data-item">
+          <small>Aceita receber visitas?</small>
+          <strong id="profileVisit">Não informado</strong>
+        </div>
+        <div class="data-item">
+          <small>Igreja que frequentou</small>
+          <strong id="profileChurch">Não informado</strong>
+        </div>
+        <div class="data-item">
+          <small>Evangelizador(a)</small>
+          <strong id="profileEvangelizerName">Não informado</strong>
+        </div>
+        <div class="data-item">
+          <small>Igreja do evangelizador</small>
+          <strong id="profileEvangelizerChurch">Não informado</strong>
+        </div>
       </div>
     </article>
 
     <div class="history-layout">
       <section class="history-card">
         <h3>Registrar novo contato</h3>
-        <p class="subtext">Cada envio acrescenta um novo item ao histórico. Os registros anteriores não são apagados.</p>
+        <p class="subtext">Cada registro será acrescentado ao histórico, sem apagar os anteriores.</p>
+
         <form id="historyForm">
           <div class="field">
             <label for="contactDate">Data do contato</label>
@@ -250,8 +429,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="contactNotes">Como foi a conversa? Observações importantes</label>
-            <textarea id="contactNotes" maxlength="5000" placeholder="Registre o que aconteceu, pedidos de oração, interesse em visita, próximos passos..."></textarea>
+            <label for="contactNotes">Observações importantes</label>
+            <textarea id="contactNotes" maxlength="5000" placeholder="Registre o que aconteceu, pedidos de oração, interesse em visita e próximos passos..."></textarea>
           </div>
           <button id="saveHistoryButton" class="save-button" type="submit">SALVAR NO HISTÓRICO</button>
           <div id="historyNotice" class="notice" role="status"></div>
@@ -269,375 +448,499 @@
   </section>
 </main>
 
-<footer class="footer">COPAC • Conselho de Pastores de Chorozinho • Todos pelo Reino de Deus</footer>
+<footer class="footer">
+  COPAC • Conselho de Pastores de Chorozinho • Todos pelo Reino de Deus
+</footer>
 
 <script>
-  // CONEXÃO COM O MESMO PROJETO SUPABASE USADO PELO COPAC
-  const SUPABASE_URL = "https://eohxevgnecbpdvzwsxaz.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
-  const ADMIN_ID = "6054df29-1857-4606-b4e5-8ce54d427ec7";
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY,
-    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-  );
+/* CONFIGURAÇÃO DO SUPABASE */
+const SUPABASE_URL = "https://eohxevgnecbpdvzwsxaz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
+const ADMIN_ID = "6054df29-1857-4606-b4e5-8ce54d427ec7";
 
-  let pessoas = [];
-
-  const loginView = document.getElementById("loginView");
-  const appView = document.getElementById("appView");
-  const listView = document.getElementById("listView");
-  const detailView = document.getElementById("detailView");
-  const peopleList = document.getElementById("peopleList");
-  const searchInput = document.getElementById("searchInput");
-  const resultCount = document.getElementById("resultCount");
-  const historyList = document.getElementById("historyList");
-  const historyForm = document.getElementById("historyForm");
-  let pessoaAtual = null;
-
-  function textoOuNaoInformado(valor) {
-    return !valor || valor === "—" ? "Não informado" : valor;
-  }
-
-  function telefoneWhatsApp(telefone) {
-    const digitos = String(telefone || "").replace(/\D/g, "");
-    if (digitos.length === 10 || digitos.length === 11) return "55" + digitos;
-    return null;
-  }
-
-  function igrejaDaPessoa(pessoa) {
-    if ((pessoa.igreja_frequentada === "—" || !pessoa.igreja_frequentada) && pessoa.grupo_pdf === "Não frequentou nenhuma igreja") {
-      return "Não frequentou nenhuma igreja";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
     }
-    return textoOuNaoInformado(pessoa.igreja_frequentada);
+  }
+);
+
+let pessoas = [];
+let pessoaAtual = null;
+
+const loginView = document.getElementById("loginView");
+const appView = document.getElementById("appView");
+const listView = document.getElementById("listView");
+const detailView = document.getElementById("detailView");
+const peopleList = document.getElementById("peopleList");
+const searchInput = document.getElementById("searchInput");
+const resultCount = document.getElementById("resultCount");
+const historyList = document.getElementById("historyList");
+const historyForm = document.getElementById("historyForm");
+
+/* FUNÇÕES DE APOIO */
+function textoOuNaoInformado(valor) {
+  if (valor === null || valor === undefined || String(valor).trim() === "" || valor === "—") {
+    return "Não informado";
+  }
+  return String(valor).trim();
+}
+
+function normalizarBusca(valor) {
+  return String(valor || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function statusVisita(valor) {
+  const v = normalizarBusca(valor);
+
+  if (["sim", "s", "aceita", "aceita visita", "aceita visitas"].includes(v)) {
+    return "sim";
   }
 
-  function criarWhatsApp(telefone) {
-    const numero = telefoneWhatsApp(telefone);
-    return numero ? "https://wa.me/" + numero : null;
+  if (["nao", "n", "não", "nao aceita", "não aceita"].includes(v)) {
+    return "nao";
   }
 
-  function normalizarBusca(valor) {
-    return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return "desconhecido";
+}
+
+function telefoneWhatsApp(telefone) {
+  let digitos = String(telefone || "").replace(/\D/g, "");
+
+  if (!digitos) return null;
+
+  // Se já tiver código internacional do Brasil.
+  if (digitos.startsWith("55") && (digitos.length === 12 || digitos.length === 13)) {
+    return digitos;
   }
 
-  function adicionarTexto(elemento, tag, classe, conteudo) {
-    const node = document.createElement(tag);
-    if (classe) node.className = classe;
-    node.textContent = conteudo;
-    elemento.appendChild(node);
-    return node;
+  // Número local de 9 dígitos: acrescenta DDD 85.
+  if (digitos.length === 9) {
+    digitos = "5585" + digitos;
+  }
+  // Número com DDD, sem código do Brasil.
+  else if (digitos.length === 10 || digitos.length === 11 || digitos.length === 12) {
+    digitos = "55" + digitos;
   }
 
-  async function carregarPessoas() {
+  if (digitos.length < 12 || digitos.length > 13) return null;
+
+  return digitos;
+}
+
+function criarWhatsApp(telefone) {
+  const numero = telefoneWhatsApp(telefone);
+  return numero ? "https://wa.me/" + numero : null;
+}
+
+function adicionarTexto(elemento, tag, classe, conteudo) {
+  const node = document.createElement(tag);
+  if (classe) node.className = classe;
+  node.textContent = conteudo;
+  elemento.appendChild(node);
+  return node;
+}
+
+function temTelefone(pessoa) {
+  return String(pessoa.telefone || "").replace(/\D/g, "").length > 0;
+}
+
+/* RELATÓRIO */
+function atualizarRelatorio() {
+  const total = pessoas.length;
+  const aceitam = pessoas.filter(p => statusVisita(p.aceita_visita) === "sim").length;
+  const naoAceitam = pessoas.filter(p => statusVisita(p.aceita_visita) === "nao").length;
+  const comTelefone = pessoas.filter(temTelefone).length;
+  const semTelefone = total - comTelefone;
+
+  document.getElementById("totalPeople").textContent = total;
+  document.getElementById("totalYes").textContent = aceitam;
+  document.getElementById("totalNo").textContent = naoAceitam;
+  document.getElementById("totalPhone").textContent = comTelefone;
+  document.getElementById("totalNoPhone").textContent = semTelefone;
+}
+
+/* CARREGAR PESSOAS */
+async function carregarPessoas() {
+  peopleList.innerHTML = "";
+  adicionarTexto(peopleList, "div", "empty-state", "Carregando as pessoas cadastradas...");
+
+  const { data, error } = await supabaseClient
+    .from("pessoas_evangelizadas")
+    .select("codigo, grupo_pdf, nome, telefone, aceita_visita, igreja_frequentada, evangelizador, igreja_evangelizador")
+    .order("nome", { ascending: true });
+
+  if (error) {
+    console.error("Erro ao carregar pessoas:", error);
+    pessoas = [];
     peopleList.innerHTML = "";
-    adicionarTexto(peopleList, "div", "empty-state", "Carregando as fichas cadastradas...");
-
-    const { data, error } = await supabaseClient
-      .from("pessoas_evangelizadas")
-      .select("codigo, grupo_pdf, nome, telefone, aceita_visita, igreja_frequentada, evangelizador, igreja_evangelizador")
-      .order("codigo", { ascending: true });
-
-    if (error) {
-      console.error("Erro ao carregar as pessoas:", error);
-      pessoas = [];
-      peopleList.innerHTML = "";
-      adicionarTexto(peopleList, "div", "empty-state", "Não foi possível carregar a lista. Confira se os dados e as permissões foram criados no Supabase.");
-      document.getElementById("totalPeople").textContent = "0";
-      document.getElementById("totalGroups").textContent = "0";
-      resultCount.textContent = "0 pessoas";
-      return;
-    }
-
-    pessoas = data || [];
-    document.getElementById("totalPeople").textContent = pessoas.length;
-    document.getElementById("totalGroups").textContent = new Set(pessoas.map(p => p.grupo_pdf)).size;
-    renderizarLista();
+    adicionarTexto(
+      peopleList,
+      "div",
+      "empty-state",
+      "Não foi possível carregar os dados. Verifique a conexão e as permissões do Supabase."
+    );
+    atualizarRelatorio();
+    resultCount.textContent = "Erro ao carregar";
+    return;
   }
 
-  function renderizarLista() {
-    const busca = normalizarBusca(searchInput.value);
-    const filtradas = pessoas.filter(p => {
-      const conteudo = [p.nome, p.telefone, p.grupo_pdf, p.igreja_frequentada, p.aceita_visita, p.evangelizador].join(" ");
-      return normalizarBusca(conteudo).includes(busca);
-    });
+  pessoas = data || [];
+  atualizarRelatorio();
+  renderizarLista();
+}
 
-    peopleList.innerHTML = "";
-    resultCount.textContent = filtradas.length + (filtradas.length === 1 ? " pessoa" : " pessoas");
+/* MOSTRAR LISTA */
+function renderizarLista() {
+  const busca = normalizarBusca(searchInput.value);
 
-    if (!filtradas.length) {
-      adicionarTexto(peopleList, "div", "empty-state", "Nenhuma pessoa encontrada com essa pesquisa.");
-      return;
-    }
+  const filtradas = pessoas.filter(p => {
+    const conteudo = [
+      p.nome,
+      p.telefone,
+      p.aceita_visita
+    ].join(" ");
 
-    const grupos = new Map();
-    filtradas.forEach(p => {
-      if (!grupos.has(p.grupo_pdf)) grupos.set(p.grupo_pdf, []);
-      grupos.get(p.grupo_pdf).push(p);
-    });
+    return normalizarBusca(conteudo).includes(busca);
+  });
 
-    grupos.forEach((lista, nomeGrupo) => {
-      const section = document.createElement("section");
-      section.className = "group";
-      const heading = document.createElement("h3");
-      heading.className = "group-heading";
-      heading.textContent = nomeGrupo;
-      const count = document.createElement("span");
-      count.textContent = lista.length + (lista.length === 1 ? " registro" : " registros");
-      heading.appendChild(count);
-      section.appendChild(heading);
+  peopleList.innerHTML = "";
+  resultCount.textContent =
+    filtradas.length + (filtradas.length === 1 ? " pessoa" : " pessoas");
 
-      const grid = document.createElement("div");
-      grid.className = "people-grid";
-
-      lista.forEach(p => {
-        const card = document.createElement("article");
-        card.className = "person-card";
-        const main = document.createElement("div");
-        main.className = "person-main";
-
-        const nomeVisivel = p.nome === "—" ? "Nome não informado" : p.nome;
-        const nomeButton = document.createElement("button");
-        nomeButton.type = "button";
-        nomeButton.className = "person-name";
-        nomeButton.textContent = nomeVisivel;
-        nomeButton.addEventListener("click", () => abrirFicha(p));
-        main.appendChild(nomeButton);
-
-        const meta = document.createElement("div");
-        meta.className = "person-meta";
-        const telefoneText = textoOuNaoInformado(p.telefone);
-        const igrejaText = igrejaDaPessoa(p);
-        const visitaText = textoOuNaoInformado(p.aceita_visita);
-        const telefoneMeta = document.createElement("span");
-        const phoneLabel = document.createElement("b");
-        phoneLabel.textContent = "Telefone: ";
-        telefoneMeta.appendChild(phoneLabel);
-        const phoneUrl = criarWhatsApp(p.telefone);
-        if (phoneUrl) {
-          const phoneLink = document.createElement("a");
-          phoneLink.className = "phone-link";
-          phoneLink.href = phoneUrl;
-          phoneLink.target = "_blank";
-          phoneLink.rel = "noopener noreferrer";
-          phoneLink.textContent = telefoneText;
-          phoneLink.setAttribute("aria-label", "Abrir WhatsApp de " + nomeVisivel);
-          telefoneMeta.appendChild(phoneLink);
-        } else {
-          telefoneMeta.appendChild(document.createTextNode(telefoneText));
-        }
-        const igrejaMeta = document.createElement("span");
-        igrejaMeta.innerHTML = "<b>Igreja:</b> ";
-        igrejaMeta.appendChild(document.createTextNode(igrejaText));
-        const visitaMeta = document.createElement("span");
-        visitaMeta.innerHTML = "<b>Visitas:</b> ";
-        visitaMeta.appendChild(document.createTextNode(visitaText));
-        meta.append(telefoneMeta, igrejaMeta, visitaMeta);
-        main.appendChild(meta);
-        card.appendChild(main);
-
-        if (!phoneUrl) {
-          adicionarTexto(card, "span", "no-phone", "WhatsApp indisponível");
-        }
-        grid.appendChild(card);
-      });
-
-      section.appendChild(grid);
-      peopleList.appendChild(section);
-    });
+  if (!filtradas.length) {
+    adicionarTexto(peopleList, "div", "empty-state", "Nenhuma pessoa encontrada.");
+    return;
   }
 
-  function abrirFicha(pessoa) {
-    pessoaAtual = pessoa;
-    document.getElementById("profileName").textContent = pessoa.nome === "—" ? "Nome não informado" : pessoa.nome;
-    document.getElementById("profilePhone").textContent = textoOuNaoInformado(pessoa.telefone);
-    document.getElementById("profileChurch").textContent = igrejaDaPessoa(pessoa);
-    document.getElementById("profileVisit").textContent = textoOuNaoInformado(pessoa.aceita_visita);
-    document.getElementById("profileEvangelizerChurch").textContent = textoOuNaoInformado(pessoa.igreja_evangelizador);
-    document.getElementById("profileEvangelizer").textContent = pessoa.evangelizador && pessoa.evangelizador !== "—" ? "Evangelizador(a): " + pessoa.evangelizador : "Evangelizador(a): não informado";
+  const grid = document.createElement("div");
+  grid.className = "people-grid";
 
-    const waLink = document.getElementById("profileWhatsApp");
-    const wa = criarWhatsApp(pessoa.telefone);
-    if (wa) {
-      waLink.href = wa;
-      waLink.classList.remove("hidden");
+  filtradas.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "person-card";
+
+    const main = document.createElement("div");
+    main.className = "person-main";
+
+    const nome = textoOuNaoInformado(p.nome);
+    const nomeButton = document.createElement("button");
+    nomeButton.type = "button";
+    nomeButton.className = "person-name";
+    nomeButton.textContent = nome;
+    nomeButton.addEventListener("click", () => abrirFicha(p));
+    main.appendChild(nomeButton);
+
+    const telefone = document.createElement("div");
+    telefone.className = "person-phone";
+
+    const label = document.createElement("strong");
+    label.textContent = "Telefone: ";
+    telefone.appendChild(label);
+
+    const whatsapp = criarWhatsApp(p.telefone);
+
+    if (whatsapp) {
+      const link = document.createElement("a");
+      link.className = "phone-link";
+      link.href = whatsapp;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = textoOuNaoInformado(p.telefone);
+      telefone.appendChild(link);
     } else {
-      waLink.removeAttribute("href");
-      waLink.classList.add("hidden");
+      telefone.appendChild(document.createTextNode(textoOuNaoInformado(p.telefone)));
     }
 
-    document.getElementById("historyNotice").className = "notice";
-    historyForm.reset();
-    definirDataAtual();
-    listView.classList.add("hidden");
-    detailView.classList.remove("hidden");
-    carregarHistorico(pessoa);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+    main.appendChild(telefone);
 
-  function voltarLista() {
-    detailView.classList.add("hidden");
-    listView.classList.remove("hidden");
-    pessoaAtual = null;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+    const meta = document.createElement("div");
+    meta.className = "person-meta";
 
-  function definirDataAtual() {
-    const agora = new Date();
-    const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
-    document.getElementById("contactDate").value = local.toISOString().slice(0, 10);
-  }
+    const estado = statusVisita(p.aceita_visita);
+    const badge = document.createElement("span");
+    badge.className = "status " + (estado === "sim" ? "yes" : estado === "nao" ? "no" : "unknown");
+    badge.textContent =
+      estado === "sim" ? "ACEITA VISITA" :
+      estado === "nao" ? "NÃO ACEITA VISITA" :
+      "VISITA NÃO INFORMADA";
 
-  function formatarData(data) {
-    if (!data) return "Data não informada";
-    const partes = data.slice(0, 10).split("-");
-    return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : data;
-  }
+    meta.appendChild(badge);
+    main.appendChild(meta);
+    card.appendChild(main);
 
-  function mostrarAviso(mensagem, tipo) {
-    const aviso = document.getElementById("historyNotice");
-    aviso.textContent = mensagem;
-    aviso.className = "notice " + tipo;
-  }
-
-  async function carregarHistorico(pessoa) {
-    historyList.innerHTML = "";
-    adicionarTexto(historyList, "div", "history-empty", "Carregando histórico...");
-
-    const { data, error } = await supabaseClient
-      .from("historico_contatos")
-      .select("id, pessoa_codigo, data_contato, responsavel, tipo_contato, resultado, observacoes, created_at")
-      .eq("pessoa_codigo", pessoa.codigo)
-      .order("data_contato", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    historyList.innerHTML = "";
-    if (error) {
-      console.error("Erro ao carregar histórico:", error);
-      adicionarTexto(historyList, "div", "history-empty", "Não foi possível carregar o histórico. Confira se a tabela e as permissões foram criadas no Supabase.");
-      return;
+    if (whatsapp) {
+      const waButton = document.createElement("a");
+      waButton.className = "wa-button";
+      waButton.href = whatsapp;
+      waButton.target = "_blank";
+      waButton.rel = "noopener noreferrer";
+      waButton.textContent = "WHATSAPP";
+      waButton.setAttribute("aria-label", "Conversar com " + nome + " pelo WhatsApp");
+      card.appendChild(waButton);
+    } else {
+      adicionarTexto(card, "span", "no-phone", "Sem WhatsApp");
     }
 
-    if (!data || data.length === 0) {
-      adicionarTexto(historyList, "div", "history-empty", "Ainda não há contatos registrados para esta pessoa. Use o formulário ao lado para registrar o primeiro acompanhamento.");
-      return;
-    }
-
-    data.forEach(item => {
-      const entry = document.createElement("article");
-      entry.className = "history-entry";
-      const top = document.createElement("div");
-      top.className = "history-entry-top";
-      adicionarTexto(top, "strong", "", item.responsavel || "Responsável não informado");
-      const time = document.createElement("time");
-      time.textContent = formatarData(item.data_contato);
-      top.appendChild(time);
-      entry.appendChild(top);
-      adicionarTexto(entry, "div", "history-tags", [item.tipo_contato, item.resultado].filter(Boolean).join(" • "));
-      if (item.observacoes) adicionarTexto(entry, "p", "", item.observacoes);
-      else adicionarTexto(entry, "p", "", "Sem observações adicionais.");
-      historyList.appendChild(entry);
-    });
-  }
-
-  document.getElementById("loginForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = document.getElementById("loginButton");
-    const errorBox = document.getElementById("loginError");
-    button.disabled = true;
-    button.textContent = "ENTRANDO...";
-    errorBox.textContent = "";
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-    button.disabled = false;
-    button.textContent = "ENTRAR";
-    if (error) {
-      errorBox.textContent = "Não foi possível entrar. Confira o e-mail e a senha e tente novamente.";
-      console.error(error);
-      return;
-    }
-    await abrirAplicacao(data.session);
+    grid.appendChild(card);
   });
 
-  async function abrirAplicacao(session) {
-    if (!session || !session.user) return;
+  peopleList.appendChild(grid);
+}
 
-    if (session.user.id !== ADMIN_ID) {
-      await supabaseClient.auth.signOut();
-      loginView.classList.remove("hidden");
-      appView.classList.add("hidden");
-      document.getElementById("loginError").textContent =
-        "Esta conta não tem autorização para acessar o painel.";
-      return;
-    }
+/* ABRIR FICHA */
+function abrirFicha(pessoa) {
+  pessoaAtual = pessoa;
 
-    loginView.classList.add("hidden");
-    appView.classList.remove("hidden");
-    document.getElementById("logoutButton").classList.remove("hidden");
-    await carregarPessoas();
+  document.getElementById("profileName").textContent = textoOuNaoInformado(pessoa.nome);
+  document.getElementById("profilePhone").textContent = textoOuNaoInformado(pessoa.telefone);
+  document.getElementById("profileVisit").textContent = textoOuNaoInformado(pessoa.aceita_visita);
+  document.getElementById("profileChurch").textContent = textoOuNaoInformado(pessoa.igreja_frequentada);
+  document.getElementById("profileEvangelizerName").textContent = textoOuNaoInformado(pessoa.evangelizador);
+  document.getElementById("profileEvangelizerChurch").textContent = textoOuNaoInformado(pessoa.igreja_evangelizador);
+
+  document.getElementById("profileEvangelizer").textContent =
+    pessoa.evangelizador
+      ? "Evangelizador(a): " + pessoa.evangelizador
+      : "Informações complementares";
+
+  const waLink = document.getElementById("profileWhatsApp");
+  const wa = criarWhatsApp(pessoa.telefone);
+
+  if (wa) {
+    waLink.href = wa;
+    waLink.classList.remove("hidden");
+  } else {
+    waLink.removeAttribute("href");
+    waLink.classList.add("hidden");
   }
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
+  document.getElementById("historyNotice").className = "notice";
+  historyForm.reset();
+  definirDataAtual();
+
+  listView.classList.add("hidden");
+  detailView.classList.remove("hidden");
+
+  carregarHistorico(pessoa);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function voltarLista() {
+  detailView.classList.add("hidden");
+  listView.classList.remove("hidden");
+  pessoaAtual = null;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* DATAS */
+function definirDataAtual() {
+  const agora = new Date();
+  const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+  document.getElementById("contactDate").value = local.toISOString().slice(0, 10);
+}
+
+function formatarData(data) {
+  if (!data) return "Data não informada";
+  const partes = data.slice(0, 10).split("-");
+  return partes.length === 3
+    ? partes[2] + "/" + partes[1] + "/" + partes[0]
+    : data;
+}
+
+function mostrarAviso(mensagem, tipo) {
+  const aviso = document.getElementById("historyNotice");
+  aviso.textContent = mensagem;
+  aviso.className = "notice " + tipo;
+}
+
+/* HISTÓRICO */
+async function carregarHistorico(pessoa) {
+  historyList.innerHTML = "";
+  adicionarTexto(historyList, "div", "history-empty", "Carregando histórico...");
+
+  const { data, error } = await supabaseClient
+    .from("historico_contatos")
+    .select("id, pessoa_codigo, data_contato, responsavel, tipo_contato, resultado, observacoes, created_at")
+    .eq("pessoa_codigo", pessoa.codigo)
+    .order("data_contato", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  historyList.innerHTML = "";
+
+  if (error) {
+    console.error("Erro ao carregar histórico:", error);
+    adicionarTexto(historyList, "div", "history-empty", "Não foi possível carregar o histórico. Verifique as permissões da tabela.");
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    adicionarTexto(
+      historyList,
+      "div",
+      "history-empty",
+      "Ainda não há contatos registrados para esta pessoa. Use o formulário para registrar o primeiro acompanhamento."
+    );
+    return;
+  }
+
+  data.forEach(item => {
+    const entry = document.createElement("article");
+    entry.className = "history-entry";
+
+    const top = document.createElement("div");
+    top.className = "history-entry-top";
+
+    adicionarTexto(top, "strong", "", item.responsavel || "Responsável não informado");
+
+    const time = document.createElement("time");
+    time.textContent = formatarData(item.data_contato);
+    top.appendChild(time);
+    entry.appendChild(top);
+
+    adicionarTexto(
+      entry,
+      "div",
+      "history-tags",
+      [item.tipo_contato, item.resultado].filter(Boolean).join(" • ")
+    );
+
+    adicionarTexto(
+      entry,
+      "p",
+      "",
+      item.observacoes || "Sem observações adicionais."
+    );
+
+    historyList.appendChild(entry);
+  });
+}
+
+/* LOGIN */
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  const errorBox = document.getElementById("loginError");
+
+  button.disabled = true;
+  button.textContent = "ENTRANDO...";
+  errorBox.textContent = "";
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = "ENTRAR";
+
+  if (error) {
+    errorBox.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
+    console.error(error);
+    return;
+  }
+
+  await abrirAplicacao(data.session);
+});
+
+async function abrirAplicacao(session) {
+  if (!session || !session.user) return;
+
+  if (session.user.id !== ADMIN_ID) {
     await supabaseClient.auth.signOut();
-    appView.classList.add("hidden");
-    document.getElementById("logoutButton").classList.add("hidden");
-    detailView.classList.add("hidden");
-    listView.classList.remove("hidden");
     loginView.classList.remove("hidden");
-    document.getElementById("loginPassword").value = "";
-  });
+    appView.classList.add("hidden");
+    document.getElementById("loginError").textContent =
+      "Esta conta não tem autorização para acessar o painel.";
+    return;
+  }
 
-  document.getElementById("backButton").addEventListener("click", voltarLista);
-  searchInput.addEventListener("input", renderizarLista);
+  loginView.classList.add("hidden");
+  appView.classList.remove("hidden");
+  document.getElementById("logoutButton").classList.remove("hidden");
 
-  historyForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!pessoaAtual) return;
+  await carregarPessoas();
+}
 
-    const button = document.getElementById("saveHistoryButton");
-    button.disabled = true;
-    button.textContent = "SALVANDO...";
-    document.getElementById("historyNotice").className = "notice";
+/* SAIR */
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
 
-    const registro = {
-      pessoa_codigo: pessoaAtual.codigo,
-      data_contato: document.getElementById("contactDate").value,
-      responsavel: document.getElementById("contactResponsible").value.trim(),
-      tipo_contato: document.getElementById("contactType").value,
-      resultado: document.getElementById("contactResult").value,
-      observacoes: document.getElementById("contactNotes").value.trim()
-    };
+  appView.classList.add("hidden");
+  document.getElementById("logoutButton").classList.add("hidden");
+  detailView.classList.add("hidden");
+  listView.classList.remove("hidden");
+  loginView.classList.remove("hidden");
+  document.getElementById("loginPassword").value = "";
+});
 
-    const { error } = await supabaseClient
-      .from("historico_contatos")
-      .insert(registro);
+/* EVENTOS */
+document.getElementById("backButton").addEventListener("click", voltarLista);
+searchInput.addEventListener("input", renderizarLista);
 
-    button.disabled = false;
-    button.textContent = "SALVAR NO HISTÓRICO";
+/* SALVAR CONTATO */
+historyForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!pessoaAtual) return;
 
-    if (error) {
-      console.error("Erro ao salvar acompanhamento:", error);
-      mostrarAviso("Não foi possível salvar. Confira a conexão e as permissões da tabela no Supabase.", "error");
-      return;
-    }
+  const button = document.getElementById("saveHistoryButton");
+  button.disabled = true;
+  button.textContent = "SALVANDO...";
+  document.getElementById("historyNotice").className = "notice";
 
-    mostrarAviso("Contato registrado com sucesso. O histórico foi atualizado.", "ok");
-    historyForm.reset();
-    definirDataAtual();
-    await carregarHistorico(pessoaAtual);
-  });
+  const registro = {
+    pessoa_codigo: pessoaAtual.codigo,
+    data_contato: document.getElementById("contactDate").value,
+    responsavel: document.getElementById("contactResponsible").value.trim(),
+    tipo_contato: document.getElementById("contactType").value,
+    resultado: document.getElementById("contactResult").value,
+    observacoes: document.getElementById("contactNotes").value.trim()
+  };
 
-  // RESTAURA A SESSÃO SE A PESSOA JÁ ESTIVER AUTENTICADA
-  (async function iniciar() {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) console.error("Erro ao verificar sessão:", error);
-    if (data && data.session) await abrirAplicacao(data.session);
-    definirDataAtual();
-  })();
+  const { error } = await supabaseClient
+    .from("historico_contatos")
+    .insert(registro);
+
+  button.disabled = false;
+  button.textContent = "SALVAR NO HISTÓRICO";
+
+  if (error) {
+    console.error("Erro ao salvar acompanhamento:", error);
+    mostrarAviso(
+      "Não foi possível salvar. Confira a conexão e as permissões da tabela.",
+      "error"
+    );
+    return;
+  }
+
+  mostrarAviso("Contato registrado com sucesso. O histórico foi atualizado.", "ok");
+  historyForm.reset();
+  definirDataAtual();
+  await carregarHistorico(pessoaAtual);
+});
+
+/* RESTAURAR SESSÃO */
+(async function iniciar() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) console.error("Erro ao verificar sessão:", error);
+  if (data && data.session) await abrirAplicacao(data.session);
+
+  definirDataAtual();
+})();
 </script>
 </body>
 </html>
-
