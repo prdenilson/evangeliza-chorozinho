@@ -1,1 +1,1419 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171512">
+
+<title>Painel do Mural | COPAC</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --dark: #171512;
+    --blue: #17365d;
+    --gold: #c9b58a;
+    --paper: #f8f6f2;
+    --white: #fff;
+    --muted: #77716a;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--paper);
+    color: var(--dark);
+    line-height: 1.5;
+}
+
+.container {
+    width: min(950px, calc(100% - 30px));
+    margin: auto;
+}
+
+/* CABEÇALHO */
+
+.header {
+    background: var(--dark);
+    color: white;
+    border-bottom: 3px solid var(--gold);
+    padding: 15px;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.brand h1 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    color: var(--gold);
+}
+
+.brand p {
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.back {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* APRESENTAÇÃO */
+
+.intro {
+    text-align: center;
+    padding: 40px 15px 25px;
+}
+
+.intro h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: normal;
+}
+
+.intro h2 span {
+    color: #a58a54;
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* LOGIN */
+
+.login-card {
+    max-width: 450px;
+    margin: 10px auto 55px;
+    padding: 32px 25px;
+    background: white;
+    border: 1px solid #e5dfd4;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
+
+.login-card h3 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: normal;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.login-card > p {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    height: 48px;
+    padding: 12px;
+    border: 1px solid #d8d0c5;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 18px;
+}
+
+input:focus {
+    border-color: var(--gold);
+}
+
+button {
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+}
+
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: background .2s;
+}
+
+.btn-primary {
+    background: var(--blue);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #244b78;
+}
+
+.btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* PAINEL */
+
+#adminPanel {
+    display: none;
+    padding-bottom: 60px;
+}
+
+.panel-card {
+    background: white;
+    border: 1px solid #e5dfd4;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h3 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    font-size: 23px;
+}
+
+.badge {
+    background: #edf3eb;
+    color: #32633b;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* SELETOR DO ÁLBUM */
+
+.album-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f5f1e8;
+    margin-bottom: 22px;
+}
+
+.album-icon {
+    font-size: 32px;
+}
+
+.album-box strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 17px;
+}
+
+.album-box small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* ENVIO */
+
+.upload-area {
+    padding: 30px 18px;
+    border: 2px dashed #c9b58a;
+    border-radius: 9px;
+    background: #fcfaf6;
+    text-align: center;
+}
+
+.upload-area .upload-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.upload-area h4 {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: normal;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.file-label {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--blue);
+    color: white;
+    padding: 13px 22px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.file-label:hover {
+    background: #244b78;
+}
+
+#photoInput {
+    display: none;
+}
+
+#selectedFiles {
+    margin: 12px 0;
+    color: #5c584f;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.upload-progress {
+    display: none;
+    margin-top: 18px;
+}
+
+.progress-track {
+    height: 9px;
+    background: #e9e5dd;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    background: #638c5a;
+    transition: width .2s;
+}
+
+#progressText {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MENSAGENS */
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.message.success {
+    display: block;
+    background: #eaf4e9;
+    color: #285d31;
+}
+
+.message.error {
+    display: block;
+    background: #fbeaea;
+    color: #a12c2c;
+}
+
+/* GALERIA ADMINISTRATIVA */
+
+.gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.gallery-header h3 {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.gallery-count {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.photo-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e5dfd4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.photo-card img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    background: #eee;
+    cursor: pointer;
+}
+
+.photo-details {
+    padding: 11px;
+}
+
+.photo-name {
+    display: block;
+    font-size: 10px;
+    color: #625b53;
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+}
+
+.photo-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.photo-actions a,
+.photo-actions button {
+    flex: 1;
+    text-align: center;
+    font-size: 10px;
+    padding: 9px 4px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.download {
+    background: #edf1f5;
+    color: var(--blue);
+}
+
+.delete {
+    background: #f9eaea;
+    color: #ad3434;
+    border: none;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px 15px;
+    background: #faf8f3;
+    border: 1px dashed #d8c9a7;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.empty strong {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 19px;
+    font-weight: normal;
+    color: var(--dark);
+    margin-bottom: 7px;
+}
+
+/* SAIR */
+
+.btn-logout {
+    width: auto;
+    min-height: 37px;
+    padding: 9px 15px;
+    background: #f4e8e5;
+    color: #973c32;
+    font-size: 11px;
+}
+
+/* RODAPÉ */
+
+.footer {
+    padding: 25px 15px;
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    border-top: 3px solid var(--gold);
+}
+
+.footer h3 {
+    color: var(--gold);
+    font-family: Georgia, serif;
+    font-size: 22px;
+}
+
+.footer p {
+    font-size: 11px;
+    color: #d0cbc2;
+    margin-top: 5px;
+}
+
+@media(max-width: 650px) {
+    .brand img {
+        width: 43px;
+        height: 43px;
+    }
+
+    .brand h1 {
+        font-size: 21px;
+    }
+
+    .brand p {
+        font-size: 7px;
+    }
+
+    .back {
+        font-size: 10px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .photo-card img {
+        height: 125px;
+    }
+
+    .panel-card {
+        padding: 18px;
+    }
+
+    .intro h2 {
+        font-size: 26px;
+    }
+}
+
+@media(max-width: 360px) {
+    .photo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .photo-card img {
+        height: 200px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container header-content">
+
+        <div class="brand">
+            <img src="./logocopac.jpeg" alt="COPAC">
+            <div>
+                <h1>COPAC</h1>
+                <p>CONSELHO DE PASTORES DE CHOROZINHO</p>
+            </div>
+        </div>
+
+        <a href="index.html" class="back">
+            ← VOLTAR AO SITE
+        </a>
+
+    </div>
+</header>
+
+
+<main class="container">
+
+    <section class="intro">
+        <h2>Painel do <span>Mural de Fotos</span></h2>
+        <p>Área administrativa para gerenciar as fotografias do COPAC.</p>
+    </section>
+
+
+    <!-- LOGIN -->
+
+    <section class="login-card" id="loginSection">
+
+        <h3>Acesso administrativo</h3>
+
+        <p>
+            Entre com seu e-mail e senha de administrador.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">E-mail</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Seu e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Senha</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Sua senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+                id="loginButton"
+            >
+                ENTRAR NO PAINEL
+            </button>
+
+        </form>
+
+        <div class="message" id="loginMessage"></div>
+
+    </section>
+
+
+    <!-- PAINEL DO ADMINISTRADOR -->
+
+    <section id="adminPanel">
+
+        <div class="panel-card">
+
+            <div class="panel-heading">
+
+                <h3>Gerenciar fotografias</h3>
+
+                <span class="badge">ADMINISTRADOR</span>
+
+            </div>
+
+            <div class="album-box">
+
+                <div class="album-icon">📁</div>
+
+                <div>
+                    <strong>Evangeliza Chorozinho</strong>
+                    <small>Álbum oficial do evento</small>
+                </div>
+
+            </div>
+
+
+            <!-- ENVIO -->
+
+            <h3 style="font-family:Georgia,serif;font-size:21px;font-weight:normal;margin-bottom:15px;">
+                Adicionar fotografias
+            </h3>
+
+            <div class="upload-area">
+
+                <div class="upload-icon">📸</div>
+
+                <h4>Envie suas fotografias</h4>
+
+                <p>
+                    Selecione várias imagens do seu computador.
+                    Formatos: JPG, PNG, WEBP e GIF.
+                    Máximo de 40 MB por fotografia.
+                </p>
+
+                <label class="file-label" for="photoInput">
+                    + SELECIONAR FOTOGRAFIAS
+                </label>
+
+                <input
+                    type="file"
+                    id="photoInput"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    multiple
+                >
+
+                <div id="selectedFiles">
+                    Nenhuma fotografia selecionada.
+                </div>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="uploadButton"
+                    disabled
+                >
+                    ENVIAR FOTOGRAFIAS
+                </button>
+
+                <div class="upload-progress" id="uploadProgress">
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                    <span id="progressText">Preparando envio...</span>
+
+                </div>
+
+                <div class="message" id="uploadMessage"></div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOTOS ENVIADAS -->
+
+        <div class="panel-card">
+
+            <div class="gallery-header">
+
+                <h3>Fotografias do álbum</h3>
+
+                <span class="gallery-count" id="photoCount">
+                    0 fotografias
+                </span>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="refreshButton"
+                style="margin-bottom:18px;"
+            >
+                ↻ ATUALIZAR GALERIA
+            </button>
+
+            <div class="empty" id="emptyGallery">
+                <strong>Nenhuma fotografia encontrada.</strong>
+                Envie suas primeiras imagens para começar.
+            </div>
+
+            <div class="photo-grid" id="photoGrid"></div>
+
+        </div>
+
+
+        <!-- SAIR -->
+
+        <div style="text-align:center;margin-bottom:35px;">
+
+            <button
+                type="button"
+                class="btn btn-logout"
+                id="logoutButton"
+            >
+                SAIR DO PAINEL
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="footer">
+
+    <h3>COPAC</h3>
+
+    <p>CONSELHO DE PASTORES DE CHOROZINHO</p>
+
+    <p>Administração do Mural de Fotos</p>
+
+</footer>
+
+
+<script>
+
+// =========================================
+// CONFIGURAÇÃO DO SUPABASE
+// =========================================
+
+const SUPABASE_URL =
+    "https://eohxevgnecbpdvzwsxaz.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
+
+const ADMIN_ID =
+    "6054df29-1857-4606-b4e5-8ce54d427ec7";
+
+const BUCKET = "mural-copac";
+
+const PASTA = "evangeliza-chorozinho";
+
+const MAX_FILE_SIZE = 40 * 1024 * 1024;
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
+
+
+// =========================================
+// ELEMENTOS
+// =========================================
+
+const loginSection = document.getElementById("loginSection");
+const adminPanel = document.getElementById("adminPanel");
+
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+const photoInput = document.getElementById("photoInput");
+const uploadButton = document.getElementById("uploadButton");
+const selectedFiles = document.getElementById("selectedFiles");
+
+const uploadProgress = document.getElementById("uploadProgress");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+
+const uploadMessage = document.getElementById("uploadMessage");
+
+const photoGrid = document.getElementById("photoGrid");
+const emptyGallery = document.getElementById("emptyGallery");
+const photoCount = document.getElementById("photoCount");
+
+
+// =========================================
+// MENSAGENS
+// =========================================
+
+function mostrarMensagem(elemento, texto, tipo) {
+
+    elemento.textContent = texto;
+    elemento.className = "message " + tipo;
+
+}
+
+function limparMensagem(elemento) {
+
+    elemento.textContent = "";
+    elemento.className = "message";
+
+}
+
+
+// =========================================
+// CONTROLE DE ACESSO
+// =========================================
+
+function mostrarLogin() {
+
+    adminPanel.style.display = "none";
+    loginSection.style.display = "block";
+
+}
+
+async function mostrarPainel(usuario) {
+
+    if (!usuario || usuario.id !== ADMIN_ID) {
+
+        await supabaseClient.auth.signOut();
+
+        mostrarLogin();
+
+        mostrarMensagem(
+            loginMessage,
+            "Esta conta não possui autorização para administrar o mural.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    loginSection.style.display = "none";
+    adminPanel.style.display = "block";
+
+    photoInput.value = "";
+    uploadButton.disabled = true;
+
+    await carregarFotografias();
+
+}
+
+
+// =========================================
+// ENTRAR NO PAINEL
+// =========================================
+
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    limparMensagem(loginMessage);
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "VERIFICANDO ACESSO...";
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (error) throw error;
+
+        if (!data.user || data.user.id !== ADMIN_ID) {
+
+            await supabaseClient.auth.signOut();
+
+            throw new Error(
+                "Esta conta não está autorizada a administrar o mural."
+            );
+
+        }
+
+        await mostrarPainel(data.user);
+
+    } catch(error) {
+
+        console.error(error);
+
+        mostrarMensagem(
+            loginMessage,
+            error.message || "Não foi possível entrar. Verifique seu acesso.",
+            "error"
+        );
+
+    } finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "ENTRAR NO PAINEL";
+
+    }
+
+});
+
+
+// =========================================
+// VERIFICAR SESSÃO ANTERIOR
+// =========================================
+
+async function verificarSessao() {
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+
+        mostrarLogin();
+        console.error(error);
+        return;
+
+    }
+
+    if (data.session && data.session.user) {
+
+        if (data.session.user.id === ADMIN_ID) {
+
+            await mostrarPainel(data.session.user);
+
+        } else {
+
+            await supabaseClient.auth.signOut();
+            mostrarLogin();
+
+        }
+
+    } else {
+
+        mostrarLogin();
+
+    }
+
+}
+
+
+// =========================================
+// SELECIONAR FOTOGRAFIAS
+// =========================================
+
+photoInput.addEventListener("change", function() {
+
+    limparMensagem(uploadMessage);
+
+    const files = Array.from(photoInput.files || []);
+
+    if (files.length === 0) {
+
+        selectedFiles.textContent = "Nenhuma fotografia selecionada.";
+        uploadButton.disabled = true;
+        return;
+
+    }
+
+    selectedFiles.textContent =
+        files.length + " fotografia(s) selecionada(s).";
+
+    uploadButton.disabled = false;
+
+});
+
+
+// =========================================
+// ENVIAR FOTOGRAFIAS
+// =========================================
+
+uploadButton.addEventListener("click", async function() {
+
+    const files = Array.from(photoInput.files || []);
+
+    if (files.length === 0) return;
+
+    limparMensagem(uploadMessage);
+
+    const formatosPermitidos = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
+
+    for (const file of files) {
+
+        if (!formatosPermitidos.includes(file.type)) {
+
+            mostrarMensagem(
+                uploadMessage,
+                "Formato não permitido: " + file.name,
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+
+            mostrarMensagem(
+                uploadMessage,
+                file.name + " ultrapassa o limite de 40 MB.",
+                "error"
+            );
+
+            return;
+
+        }
+
+    }
+
+    uploadButton.disabled = true;
+    photoInput.disabled = true;
+
+    uploadProgress.style.display = "block";
+
+    progressFill.style.width = "0%";
+
+    let enviados = 0;
+    const total = files.length;
+    let erros = [];
+
+    try {
+
+        for (const file of files) {
+
+            progressText.textContent =
+                "Enviando " + (enviados + 1) + " de " + total + "...";
+
+            const extensoes = {
+                "image/jpeg": "jpg",
+                "image/png": "png",
+                "image/webp": "webp",
+                "image/gif": "gif"
+            };
+
+            const extensao = extensoes[file.type];
+
+            const nomeArquivo =
+                Date.now() + "-" +
+                Math.random().toString(36).slice(2, 10) +
+                "." + extensao;
+
+            const caminho = PASTA + "/" + nomeArquivo;
+
+            const { error } = await supabaseClient
+                .storage
+                .from(BUCKET)
+                .upload(caminho, file, {
+                    cacheControl: "3600",
+                    contentType: file.type,
+                    upsert: false
+                });
+
+            if (error) {
+
+                console.error(error);
+
+                erros.push(file.name + ": " + error.message);
+
+            } else {
+
+                enviados++;
+
+            }
+
+            const progresso = Math.round(
+                ((enviados + erros.length) / total) * 100
+            );
+
+            progressFill.style.width = progresso + "%";
+
+        }
+
+        photoInput.value = "";
+
+        selectedFiles.textContent =
+            "Nenhuma fotografia selecionada.";
+
+        uploadProgress.style.display = "none";
+
+        if (erros.length === 0) {
+
+            mostrarMensagem(
+                uploadMessage,
+                enviados + " fotografia(s) enviada(s) com sucesso!",
+                "success"
+            );
+
+        } else {
+
+            mostrarMensagem(
+                uploadMessage,
+                enviados + " enviada(s). " +
+                erros.length + " falha(s): " +
+                erros.join(" | "),
+                enviados > 0 ? "success" : "error"
+            );
+
+        }
+
+        await carregarFotografias();
+
+    } catch(error) {
+
+        console.error(error);
+
+        mostrarMensagem(
+            uploadMessage,
+            "Erro durante o envio: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        uploadButton.disabled = true;
+        photoInput.disabled = false;
+        progressText.textContent = "";
+
+    }
+
+});
+
+
+// =========================================
+// CARREGAR FOTOGRAFIAS
+// =========================================
+
+async function carregarFotografias() {
+
+    photoGrid.innerHTML = "";
+
+    emptyGallery.style.display = "block";
+
+    emptyGallery.innerHTML = "<strong>Carregando fotografias...</strong>";
+
+    photoCount.textContent = "Carregando...";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .storage
+            .from(BUCKET)
+            .list(PASTA, {
+                limit: 100,
+                offset: 0,
+                sortBy: {
+                    column: "name",
+                    order: "desc"
+                }
+            });
+
+        if (error) throw error;
+
+        const fotos = (data || []).filter(
+            arquivo => arquivo.id !== null
+        );
+
+        photoCount.textContent =
+            fotos.length + (
+                fotos.length === 1
+                    ? " fotografia"
+                    : " fotografias"
+            );
+
+        if (fotos.length === 0) {
+
+            emptyGallery.style.display = "block";
+
+            emptyGallery.innerHTML =
+                "<strong>Nenhuma fotografia encontrada.</strong>" +
+                "Envie suas primeiras imagens para começar.";
+
+            return;
+
+        }
+
+        emptyGallery.style.display = "none";
+
+        fotos.forEach(arquivo => {
+
+            criarCardFotografia(arquivo);
+
+        });
+
+    } catch(error) {
+
+        console.error(error);
+
+        emptyGallery.style.display = "block";
+
+        emptyGallery.innerHTML =
+            "<strong>Não foi possível carregar as fotografias.</strong>" +
+            "Verifique sua conexão e as permissões de acesso.";
+
+        photoCount.textContent = "Erro ao carregar";
+
+    }
+
+}
+
+
+// =========================================
+// CRIAR CARD DA FOTOGRAFIA
+// =========================================
+
+function criarCardFotografia(arquivo) {
+
+    const caminho = PASTA + "/" + arquivo.name;
+
+    const resultado = supabaseClient
+        .storage
+        .from(BUCKET)
+        .getPublicUrl(caminho);
+
+    const url = resultado.data.publicUrl;
+
+    const card = document.createElement("article");
+    card.className = "photo-card";
+
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = arquivo.name;
+    img.loading = "lazy";
+
+    img.onerror = function() {
+        img.alt = "Imagem indisponível";
+    };
+
+    img.addEventListener("click", function() {
+        window.open(url, "_blank", "noopener");
+    });
+
+    const details = document.createElement("div");
+    details.className = "photo-details";
+
+    const name = document.createElement("span");
+    name.className = "photo-name";
+    name.textContent = arquivo.name;
+
+    const actions = document.createElement("div");
+    actions.className = "photo-actions";
+
+    const download = document.createElement("a");
+    download.className = "download";
+    download.href = supabaseClient
+        .storage
+        .from(BUCKET)
+        .getPublicUrl(caminho, { download: true }).data.publicUrl;
+
+    download.textContent = "BAIXAR";
+    download.setAttribute("download", arquivo.name);
+
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.type = "button";
+    remove.textContent = "EXCLUIR";
+
+    remove.addEventListener("click", function() {
+        excluirFotografia(caminho, arquivo.name);
+    });
+
+    actions.appendChild(download);
+    actions.appendChild(remove);
+
+    details.appendChild(name);
+    details.appendChild(actions);
+
+    card.appendChild(img);
+    card.appendChild(details);
+
+    photoGrid.appendChild(card);
+
+}
+
+
+// =========================================
+// EXCLUIR FOTOGRAFIA
+// =========================================
+
+async function excluirFotografia(caminho, nome) {
+
+    const confirmar = confirm(
+        "Deseja realmente excluir esta fotografia?\n\n" + nome
+    );
+
+    if (!confirmar) return;
+
+    try {
+
+        const { error } = await supabaseClient
+            .storage
+            .from(BUCKET)
+            .remove([caminho]);
+
+        if (error) throw error;
+
+        alert("Fotografia excluída com sucesso!");
+
+        await carregarFotografias();
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert(
+            "Não foi possível excluir a fotografia: " +
+            error.message
+        );
+
+    }
+
+}
+
+
+// =========================================
+// ATUALIZAR GALERIA
+// =========================================
+
+document.getElementById("refreshButton")
+    .addEventListener("click", carregarFotografias);
+
+
+// =========================================
+// SAIR
+// =========================================
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async function() {
+
+        const confirmar = confirm(
+            "Deseja sair do painel administrativo?"
+        );
+
+        if (!confirmar) return;
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert("Não foi possível encerrar a sessão.");
+            return;
+        }
+
+        loginForm.reset();
+
+        mostrarLogin();
+
+        limparMensagem(loginMessage);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+
+// =========================================
+// INICIALIZAÇÃO
+// =========================================
+
+verificarSessao();
+
+</script>
+
+</body>
+</html>
+
