@@ -19,237 +19,327 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --dark: #171512;
+            --blue: #17365d;
+            --gold: #c9b58a;
+            --paper: #f8f6f2;
+            --white: #ffffff;
+            --muted: #77716a;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f8f6f2;
-            color: #171513;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--paper);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        .page {
+        /* CABEÇALHO */
+
+        .header {
             width: 100%;
-            max-width: 1100px;
+            background: var(--white);
+            border-bottom: 1px solid #e7e0d5;
+        }
+
+        .header-content {
+            max-width: 1150px;
+            min-height: 90px;
             margin: auto;
-        }
+            padding: 12px 25px;
 
-        /* LOGO E BOAS-VINDAS */
-
-        .welcome {
-            text-align: center;
-            padding: 40px 18px 25px;
-        }
-
-        .welcome img {
-            width: 225px;
-            max-width: 75%;
-            height: auto;
-            object-fit: contain;
-            margin-bottom: 18px;
-        }
-
-        .welcome h1 {
-            font-family: Georgia, serif;
-            font-size: clamp(27px, 5vw, 38px);
-            font-weight: normal;
-            line-height: 1.3;
-            color: #171513;
-        }
-
-        .welcome h1 strong {
-            color: #a58a54;
-        }
-
-        .welcome p {
-            margin-top: 10px;
-            font-size: 14px;
-            letter-spacing: 1.5px;
-            color: #77716a;
-        }
-
-        /* INSTAGRAM */
-
-        .instagram {
-            text-align: center;
-            padding: 8px 15px 28px;
-        }
-
-        .instagram a {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 9px;
-            color: #17365d;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
+            justify-content: space-between;
+            gap: 25px;
         }
 
-        .instagram a:hover {
+        /* IDENTIDADE */
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .brand img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .brand-text h1 {
+            font-family: Georgia, serif;
+            font-size: 26px;
+            color: var(--dark);
+            letter-spacing: 1px;
+        }
+
+        .brand-text p {
+            font-size: 9px;
+            color: #8b7958;
+            letter-spacing: 1.1px;
+            margin-top: 3px;
+        }
+
+        /* MENU */
+
+        .navigation {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+        }
+
+        .navigation a {
+            position: relative;
+            color: #514b43;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 0;
+            transition: color .2s;
+        }
+
+        .navigation a:hover {
             color: #a58a54;
+        }
+
+        .navigation a:not(.instagram):after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 3px;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width .25s;
+        }
+
+        .navigation a:hover:after {
+            width: 100%;
+        }
+
+        .navigation .instagram {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--blue);
+            border: 1px solid #e4dccd;
+            padding: 10px 13px;
+            border-radius: 5px;
+        }
+
+        .navigation .instagram:hover {
+            background: #f5f1e8;
         }
 
         .instagram svg {
-            width: 25px;
-            height: 25px;
-            stroke: currentColor;
+            width: 17px;
+            height: 17px;
             fill: none;
-            stroke-width: 1.9;
+            stroke: currentColor;
+            stroke-width: 1.8;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
 
-        /* MENU PRINCIPAL */
+        /* MENU MOBILE */
 
-        .register {
-            padding: 5px 18px 30px;
-            text-align: center;
+        .menu-toggle {
+            display: none;
+            border: 1px solid #e5dfd4;
+            background: white;
+            color: var(--blue);
+            padding: 9px 12px;
+            border-radius: 5px;
+            font-size: 22px;
+            cursor: pointer;
         }
 
-        .register a {
+        /* CONTEÚDO PRINCIPAL */
+
+        main {
+            flex: 1;
+            width: 100%;
+        }
+
+        .welcome {
+            min-height: 570px;
+            padding: 65px 20px;
+
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            width: 100%;
-            max-width: 600px;
-            min-height: 65px;
-            margin: 0 auto 15px;
-            padding: 16px;
-            border-radius: 8px;
-            background: #17365d;
-            color: #ffffff;
-            text-decoration: none;
+            justify-content: center;
             text-align: center;
-            font-size: 16px;
+        }
+
+        .main-logo {
+            width: 190px;
+            height: 190px;
+            object-fit: contain;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(27px, 5vw, 39px);
+            font-weight: normal;
+            color: var(--dark);
+            letter-spacing: .3px;
+        }
+
+        .welcome h2 span {
+            color: #a58a54;
+        }
+
+        .welcome .subtitle {
+            margin-top: 13px;
+            color: #8b7958;
+            font-size: 12px;
+            letter-spacing: 2px;
             font-weight: bold;
-            line-height: 1.4;
-            box-shadow: 0 4px 12px rgba(0,0,0,.12);
-            transition: background .2s, transform .2s;
         }
 
-        .register a:hover {
-            background: #244b78;
-            transform: translateY(-2px);
+        .gold-line {
+            width: 65px;
+            height: 3px;
+            background: var(--gold);
+            margin: 25px auto;
         }
 
-        .register a.evangeliza {
-            background: #171512;
-            color: #c9b58a;
-            border: 1px solid #a58a54;
-        }
-
-        .register a.evangeliza:hover {
-            background: #302b23;
-        }
-
-        /* BANNER EVANGELIZA */
-
-        .banner {
-            padding: 0 15px 35px;
-        }
-
-        .banner img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 7px;
+        .welcome .message {
+            max-width: 550px;
+            color: var(--muted);
+            font-family: Georgia, serif;
+            font-size: 17px;
+            line-height: 1.8;
         }
 
         /* RODAPÉ */
 
         .footer {
-            background: #171512;
-            color: #ffffff;
-            padding: 30px 15px;
+            background: var(--dark);
+            border-top: 3px solid var(--gold);
+            color: white;
             text-align: center;
+            padding: 27px 15px;
         }
 
-        .footer h2 {
-            color: #c9b58a;
+        .footer h3 {
+            color: var(--gold);
             font-family: Georgia, serif;
-            font-size: 25px;
-            margin-bottom: 10px;
+            font-size: 23px;
+            font-weight: normal;
+            letter-spacing: 1px;
         }
 
-        .footer p {
-            font-size: 13px;
-            line-height: 1.7;
+        .footer .description {
             color: #d0cbc2;
+            font-size: 10px;
+            letter-spacing: 1.3px;
+            margin-top: 5px;
+        }
+
+        .footer .motto {
+            color: #bdb6a9;
+            font-family: Georgia, serif;
+            font-size: 13px;
+            margin-top: 12px;
         }
 
         .footer .copyright {
+            color: #898278;
+            font-size: 10px;
             margin-top: 18px;
-            font-size: 11px;
-            color: #918b81;
         }
 
-        .footer-instagram {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 17px;
-            color: #c9b58a;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-        }
+        /* RESPONSIVIDADE */
 
-        .footer-instagram svg {
-            width: 21px;
-            height: 21px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.9;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
+        @media (max-width: 850px) {
 
-        /* CELULAR */
+            .header-content {
+                flex-wrap: wrap;
+                min-height: 78px;
+            }
 
-        @media (max-width: 600px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .navigation {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 8px 0 12px;
+            }
+
+            .navigation.active {
+                display: flex;
+            }
+
+            .navigation a {
+                padding: 13px 10px;
+                border-bottom: 1px solid #eee9df;
+            }
+
+            .navigation a:after {
+                display: none;
+            }
+
+            .navigation .instagram {
+                width: fit-content;
+                border: none;
+                margin-top: 5px;
+            }
 
             .welcome {
-                padding: 30px 15px 20px;
+                min-height: 510px;
             }
 
-            .welcome img {
-                width: 185px;
-                margin-bottom: 15px;
+        }
+
+        @media (max-width: 480px) {
+
+            .header-content {
+                padding: 10px 15px;
             }
 
-            .welcome h1 {
-                font-size: 27px;
+            .brand img {
+                width: 53px;
+                height: 53px;
             }
 
-            .welcome p {
-                font-size: 11px;
-                letter-spacing: 1px;
+            .brand-text h1 {
+                font-size: 23px;
             }
 
-            .instagram {
-                padding-bottom: 24px;
+            .brand-text p {
+                font-size: 7px;
+                letter-spacing: .6px;
             }
 
-            .register {
-                padding: 5px 15px 25px;
+            .main-logo {
+                width: 155px;
+                height: 155px;
             }
 
-            .register a {
-                min-height: 62px;
-                font-size: 14px;
-                padding: 12px;
+            .welcome {
+                min-height: 480px;
+                padding: 45px 20px;
             }
 
-            .banner {
-                padding: 0 10px 25px;
+            .welcome .message {
+                font-size: 15px;
             }
 
-            .banner img {
-                border-radius: 5px;
-            }
-
-            .footer {
-                padding: 25px 12px;
-            }
         }
 
     </style>
@@ -258,106 +348,115 @@
 
 <body>
 
-<div class="page">
+    <!-- CABEÇALHO E MENU -->
 
-    <!-- LOGO E BOAS-VINDAS -->
+    <header class="header">
 
-    <section class="welcome">
+        <div class="header-content">
 
-        <img
-            src="./logocopac.jpeg"
-            alt="Símbolo oficial do COPAC"
-        >
+            <a href="index.html" class="brand">
 
-        <h1>
-            Seja bem-vindo ao<br>
-            <strong>COPAC</strong>
-        </h1>
+                <img src="./logocopac.jpeg" alt="Logo COPAC">
 
-        <p>
-            CONSELHO DE PASTORES DE CHOROZINHO
-        </p>
+                <div class="brand-text">
+                    <h1>COPAC</h1>
+                    <p>CONSELHO DE PASTORES DE CHOROZINHO</p>
+                </div>
 
-    </section>
+            </a>
 
 
-    <!-- INSTAGRAM -->
-
-    <section class="instagram">
-
-        <a
-            href="https://www.instagram.com/copacchorozinho?utm_source=ig_web_button_share_sheet&amp;evlk=ZDNlZDc0MzIxNw=="
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5"/>
-                <circle cx="12" cy="12" r="4"/>
-                <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
-            </svg>
-
-            @copacchorozinho
-
-        </a>
-
-    </section>
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Abrir menu"
+                aria-expanded="false"
+                aria-controls="navigation"
+            >
+                ☰
+            </button>
 
 
-    <!-- MENU PRINCIPAL -->
+            <nav class="navigation" id="navigation">
 
-    <section class="register">
+                <a href="index.html">Início</a>
 
-        <a href="muraldefotos.html">
-            📷 &nbsp; MURAL DE FOTOS
-        </a>
+                <a href="muraldefotos.html">Mural de Fotos</a>
 
-        <a href="evangelizadados.html" class="evangeliza">
-            ✝ &nbsp; EVANGELIZA CHOROZINHO
-        </a>
+                <a href="evangelizadados.html">
+                    Evangeliza Chorozinho
+                </a>
 
-    </section>
+                <a
+                    href="https://www.instagram.com/copacchorozinho?utm_source=ig_web_button_share_sheet&amp;evlk=ZDNlZDc0MzIxNw=="
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="instagram"
+                >
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
+                    </svg>
+
+                    Instagram
+
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
 
 
-    <!-- BANNER EVANGELIZA CHOROZINHO -->
+    <!-- CONTEÚDO PRINCIPAL -->
 
-    <section class="banner">
+    <main>
 
-        <img
-            src="./Evangeliza.jpeg"
-            alt="Evangeliza Chorozinho - Todos pelo Reino de Deus"
-        >
+        <section class="welcome">
 
-    </section>
+            <img
+                src="./logocopac.jpeg"
+                alt="Símbolo do Conselho de Pastores de Chorozinho"
+                class="main-logo"
+            >
+
+            <h2>
+                Bem-vindo ao <span>COPAC</span>
+            </h2>
+
+            <p class="subtitle">
+                CONSELHO DE PASTORES DE CHOROZINHO
+            </p>
+
+            <div class="gold-line"></div>
+
+            <p class="message">
+                Uma cidade, muitas igrejas, uma só missão.
+                <br>
+                Todos pelo Reino de Deus.
+            </p>
+
+        </section>
+
+    </main>
 
 
     <!-- RODAPÉ -->
 
     <footer class="footer">
 
-        <h2>COPAC</h2>
+        <h3>COPAC</h3>
 
-        <p>
+        <p class="description">
             CONSELHO DE PASTORES DE CHOROZINHO
         </p>
 
-        <p>
+        <p class="motto">
             Unidade, comunhão e cooperação pelo Reino de Deus.
         </p>
-
-        <a
-            class="footer-instagram"
-            href="https://www.instagram.com/copacchorozinho?utm_source=ig_web_button_share_sheet&amp;evlk=ZDNlZDc0MzIxNw=="
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5"/>
-                <circle cx="12" cy="12" r="4"/>
-                <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
-            </svg>
-            Siga o COPAC no Instagram
-        </a>
 
         <p class="copyright">
             © 2026 COPAC - Todos os direitos reservados.
@@ -365,7 +464,47 @@
 
     </footer>
 
-</div>
+
+    <!-- FUNCIONAMENTO DO MENU -->
+
+    <script>
+
+        const menuToggle = document.getElementById("menuToggle");
+
+        const navigation = document.getElementById("navigation");
+
+        menuToggle.addEventListener("click", function() {
+
+            const aberto = navigation.classList.toggle("active");
+
+            menuToggle.setAttribute("aria-expanded", aberto);
+
+            menuToggle.setAttribute(
+                "aria-label",
+                aberto ? "Fechar menu" : "Abrir menu"
+            );
+
+            menuToggle.textContent = aberto ? "✕" : "☰";
+
+        });
+
+        // Fechar o menu depois de escolher uma página
+
+        navigation.querySelectorAll("a").forEach(link => {
+
+            link.addEventListener("click", function() {
+
+                navigation.classList.remove("active");
+
+                menuToggle.setAttribute("aria-expanded", "false");
+
+                menuToggle.textContent = "☰";
+
+            });
+
+        });
+
+    </script>
 
 </body>
 </html>
