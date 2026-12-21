@@ -8,11 +8,9 @@
     <meta name="theme-color" content="#f8f6f2">
 
     <title>Mural de Fotos | COPAC</title>
-
     <meta name="description" content="Galeria de fotos e registros das programações do COPAC - Conselho de Pastores de Chorozinho.">
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -244,7 +242,7 @@
             background: #244b78;
         }
 
-        /* GALERIA DE FOTOS */
+        /* GALERIA */
 
         .gallery-section {
             display: none;
@@ -331,7 +329,7 @@
             background: #244b78;
         }
 
-        /* ÁLBUM VAZIO */
+        /* MENSAGENS DA GALERIA */
 
         .empty-gallery {
             max-width: 620px;
@@ -498,7 +496,6 @@
         /* CELULAR */
 
         @media (max-width: 650px) {
-
             .header {
                 padding: 12px;
             }
@@ -562,7 +559,6 @@
         }
 
         @media (max-width: 380px) {
-
             .brand p {
                 letter-spacing: 0;
             }
@@ -575,9 +571,7 @@
                 height: 220px;
             }
         }
-
     </style>
-
 </head>
 
 <body>
@@ -587,21 +581,15 @@
     <!-- CABEÇALHO -->
 
     <header class="header">
-
         <div class="header-content">
 
             <a href="index.html" class="brand">
-
-                <img
-                    src="./logocopac.jpeg"
-                    alt="Logo COPAC"
-                >
+                <img src="./logocopac.jpeg" alt="Logo COPAC">
 
                 <div>
                     <h2>COPAC</h2>
                     <p>CONSELHO DE PASTORES DE CHOROZINHO</p>
                 </div>
-
             </a>
 
             <a href="index.html" class="back-button">
@@ -609,9 +597,7 @@
             </a>
 
         </div>
-
     </header>
-
 
     <main>
 
@@ -636,7 +622,6 @@
 
         </section>
 
-
         <!-- ÁLBUNS -->
 
         <section class="albums" id="albuns">
@@ -647,17 +632,13 @@
 
             <div class="album-grid">
 
-                <!-- PRIMEIRO ÁLBUM -->
-
                 <article class="album-card">
 
                     <div class="album-cover">
-
                         <img
                             src="./Evangeliza.jpeg"
                             alt="Álbum Evangeliza Chorozinho"
                         >
-
                     </div>
 
                     <div class="album-content">
@@ -685,20 +666,14 @@
                         </button>
 
                     </div>
-
                 </article>
 
             </div>
-
         </section>
-
 
         <!-- GALERIA EVANGELIZA -->
 
-        <section
-            class="gallery-section"
-            id="galeria"
-        >
+        <section class="gallery-section" id="galeria">
 
             <div class="gallery-heading">
 
@@ -717,10 +692,7 @@
 
             </div>
 
-
-            <div class="photo-grid" id="photoGrid">
-            </div>
-
+            <div class="photo-grid" id="photoGrid"></div>
 
             <div class="empty-gallery" id="emptyGallery">
 
@@ -737,7 +709,6 @@
 
             </div>
 
-
             <button
                 class="gallery-back"
                 type="button"
@@ -749,7 +720,6 @@
         </section>
 
     </main>
-
 
     <!-- VISUALIZADOR DE FOTOGRAFIAS -->
 
@@ -783,7 +753,6 @@
 
     </div>
 
-
     <!-- INSTAGRAM -->
 
     <section class="social">
@@ -813,7 +782,6 @@
 
     </section>
 
-
     <!-- RODAPÉ -->
 
     <footer class="footer">
@@ -836,46 +804,116 @@
 
 </div>
 
+<!-- BIBLIOTECA DO SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
-    /*
-       FOTOGRAFIAS DO ÁLBUM
+    // CONEXÃO COM O SUPABASE DO COPAC
 
-       Quando as fotos forem adicionadas ao repositório,
-       coloque os caminhos dos arquivos nesta lista.
+    const SUPABASE_URL = "https://eohxevgnecbpdvzwsxaz.supabase.co";
 
-       Exemplo:
+    const SUPABASE_ANON_KEY = "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
 
-       {
-           arquivo: "./fotos/evangeliza-01.jpg",
-           legenda: "Registro do Evangeliza Chorozinho"
-       }
+    const BUCKET = "mural-copac";
 
-       Cada fotografia terá opção de ampliar e baixar.
-    */
+    const PASTA = "evangeliza-chorozinho";
 
-    const fotosEvangeliza = [
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
 
-        // ADICIONE AS FOTOGRAFIAS AQUI
+    // LISTA DE FOTOGRAFIAS
 
-    ];
+    let fotosEvangeliza = [];
 
 
-    // ABRIR ÁLBUM
+    // ABRIR ÁLBUM E BUSCAR AS FOTOGRAFIAS
 
-    function abrirAlbum() {
+    async function abrirAlbum() {
 
-        document.getElementById("galeria")
-            .classList.add("active");
+        document.getElementById("galeria").classList.add("active");
 
-        document.getElementById("albuns")
-            .style.display = "none";
+        document.getElementById("albuns").style.display = "none";
+
+        document.getElementById("galeria").scrollIntoView({
+            behavior: "smooth"
+        });
+
+        await carregarFotos();
+
+    }
+
+
+    // BUSCAR FOTOGRAFIAS NO SUPABASE
+
+    async function carregarFotos() {
+
+        const grid = document.getElementById("photoGrid");
+
+        const empty = document.getElementById("emptyGallery");
+
+        grid.innerHTML = "";
+
+        empty.style.display = "block";
+
+        empty.querySelector("h3").textContent =
+            "Carregando fotografias...";
+
+        empty.querySelector("p").textContent =
+            "Aguarde enquanto buscamos os registros do álbum.";
+
+        const { data, error } = await supabaseClient
+            .storage
+            .from(BUCKET)
+            .list(PASTA, {
+                limit: 1000,
+                sortBy: {
+                    column: "created_at",
+                    order: "desc"
+                }
+            });
+
+        if (error) {
+
+            console.error("Erro ao carregar fotografias:", error);
+
+            empty.querySelector("h3").textContent =
+                "Não foi possível carregar as fotografias";
+
+            empty.querySelector("p").textContent =
+                "Tente novamente mais tarde. Se o problema continuar, avise a administração do COPAC.";
+
+            return;
+
+        }
+
+        fotosEvangeliza = (data || [])
+
+            .filter(arquivo =>
+                arquivo.id &&
+                /\.(jpe?g|png|webp|gif)$/i.test(arquivo.name)
+            )
+
+            .map(arquivo => {
+
+                const caminho = `${PASTA}/${arquivo.name}`;
+
+                const { data: urlData } = supabaseClient
+                    .storage
+                    .from(BUCKET)
+                    .getPublicUrl(caminho);
+
+                return {
+                    arquivo: urlData.publicUrl,
+                    legenda: "Evangeliza Chorozinho"
+                };
+
+            });
 
         montarGaleria();
-
-        document.getElementById("galeria")
-            .scrollIntoView({ behavior: "smooth" });
 
     }
 
@@ -893,7 +931,9 @@
             .style.display = "block";
 
         document.getElementById("albuns")
-            .scrollIntoView({ behavior: "smooth" });
+            .scrollIntoView({
+                behavior: "smooth"
+            });
 
     }
 
@@ -903,6 +943,7 @@
     function montarGaleria() {
 
         const grid = document.getElementById("photoGrid");
+
         const empty = document.getElementById("emptyGallery");
 
         grid.innerHTML = "";
@@ -910,6 +951,13 @@
         if (fotosEvangeliza.length === 0) {
 
             empty.style.display = "block";
+
+            empty.querySelector("h3").textContent =
+                "Fotografias em breve";
+
+            empty.querySelector("p").textContent =
+                "As imagens deste álbum serão adicionadas pela administração do COPAC.";
+
             return;
 
         }
@@ -919,30 +967,49 @@
         fotosEvangeliza.forEach((foto, index) => {
 
             const card = document.createElement("article");
+
             card.className = "photo-card";
 
             const imagem = document.createElement("img");
+
             imagem.src = foto.arquivo;
-            imagem.alt = foto.legenda || "Fotografia do evento";
+
+            imagem.alt = foto.legenda;
+
             imagem.loading = "lazy";
+
             imagem.addEventListener("click", () => abrirFoto(index));
 
+
             const info = document.createElement("div");
+
             info.className = "photo-info";
 
+
             const legenda = document.createElement("p");
-            legenda.textContent = foto.legenda || "Evangeliza Chorozinho";
+
+            legenda.textContent = foto.legenda;
+
 
             const download = document.createElement("a");
+
             download.href = foto.arquivo;
-            download.download = "";
+
+            download.target = "_blank";
+
+            download.rel = "noopener noreferrer";
+
             download.className = "download-button";
+
             download.textContent = "⬇ BAIXAR FOTO";
 
+
             info.appendChild(legenda);
+
             info.appendChild(download);
 
             card.appendChild(imagem);
+
             card.appendChild(info);
 
             grid.appendChild(card);
@@ -966,8 +1033,7 @@
         document.getElementById("lightboxDownload").href =
             foto.arquivo;
 
-        document.getElementById("lightbox")
-            .classList.add("active");
+        document.getElementById("lightbox").classList.add("active");
 
         document.body.style.overflow = "hidden";
 
@@ -1010,9 +1076,7 @@
 
         });
 
-
 </script>
 
 </body>
 </html>
-
