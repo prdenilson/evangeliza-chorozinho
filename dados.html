@@ -226,111 +226,6 @@ button {cursor:pointer}
 .notice.ok {display:block;color:#185b3b;background:#e8f4ec}
 .notice.error {display:block;color:#8e2e2a;background:#fbeceb}
 
-/* MURAL DE ACEITE DE CONTATO */
-
-.acceptance-section {
-  margin: 28px 0;
-  padding: 22px;
-  background: white;
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--gold);
-  border-radius: 12px;
-}
-
-.acceptance-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.acceptance-heading h3 {
-  margin: 0;
-  color: var(--navy);
-  font: normal 23px Georgia, serif;
-}
-
-.acceptance-count {
-  background: #e7f4eb;
-  color: #17613d;
-  padding: 7px 13px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.acceptance-description {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0 0 18px;
-}
-
-.acceptance-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-}
-
-.acceptance-card {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 15px;
-  background: #fffefa;
-}
-
-.acceptance-card h4 {
-  margin: 0 0 9px;
-  color: var(--navy);
-  font-size: 16px;
-}
-
-.acceptance-card p {
-  margin: 6px 0;
-  color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-.acceptance-card a {
-  color: var(--green);
-  font-weight: bold;
-}
-
-.acceptance-status {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-.acceptance-status.pending {
-  background: #eeeae2;
-  color: #6e747c;
-}
-
-.acceptance-status.contact {
-  background: #e7eff8;
-  color: #244f7d;
-}
-
-.acceptance-status.visited {
-  background: #e7f4eb;
-  color: #17613d;
-}
-
-@media(max-width:650px) {
-  .acceptance-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .acceptance-section {
-    padding: 16px;
-  }
-}
   
 /* LOGIN E RODAPÉ */
 .login-wrap {width:min(460px,calc(100% - 32px));margin:60px auto}
@@ -445,21 +340,6 @@ button {cursor:pointer}
       </div>
     </div>
 
-<section class="acceptance-section">
-  <div class="acceptance-heading">
-    <h3>Pessoas que aceitaram contato</h3>
-    <span class="acceptance-count" id="acceptanceCount">0 pessoas</span>
-  </div>
-
-  <p class="acceptance-description">
-    Acompanhamento das pessoas que confirmaram que desejam receber contato.
-  </p>
-
-  <div class="acceptance-grid" id="acceptanceGrid">
-    <p>Carregando confirmações...</p>
-  </div>
-</section>
-    
     <div class="toolbar">
       <div class="search">
         <span>⌕</span>
@@ -690,103 +570,6 @@ function atualizarRelatorio() {
   document.getElementById("totalNoPhone").textContent = semTelefone;
 }
 
-/* MURAL DE PESSOAS QUE ACEITARAM CONTATO */
-async function carregarMuralAceites() {
-  const mural = document.getElementById("acceptanceGrid");
-  const contador = document.getElementById("acceptanceCount");
-
-  const aceites = pessoas.filter(
-    pessoa => normalizarBusca(pessoa.aceita_contato) === "sim"
-  );
-
-  contador.textContent = `${aceites.length} pessoa(s)`;
-  mural.innerHTML = "";
-
-  if (aceites.length === 0) {
-    adicionarTexto(mural, "p", "", "Nenhuma pessoa confirmou o aceite de contato ainda.");
-    return;
-  }
-
-  const codigos = aceites.map(pessoa => pessoa.codigo);
-
-  const { data: historicos, error } = await supabaseClient
-    .from("historico_contatos")
-    .select("pessoa_codigo, resultado")
-    .in("pessoa_codigo", codigos);
-
-  if (error) {
-    console.error("Erro ao carregar histórico do mural:", error);
-    adicionarTexto(mural, "p", "", "Não foi possível carregar o histórico de acompanhamento.");
-    return;
-  }
-
-  aceites.forEach(pessoa => {
-    const registros = (historicos || []).filter(
-      item => item.pessoa_codigo === pessoa.codigo
-    );
-
-    const visitado = registros.some(
-      item => normalizarBusca(item.resultado) === "visita realizada"
-    );
-
-    const emContato = registros.length > 0;
-
-    let situacao = "Pendente";
-    let classe = "pending";
-
-    if (visitado) {
-      situacao = "Visitado";
-      classe = "visited";
-    } else if (emContato) {
-      situacao = "Em contato";
-      classe = "contact";
-    }
-
-    const card = document.createElement("div");
-    card.className = "acceptance-card";
-
-    adicionarTexto(card, "h4", "", textoOuNaoInformado(pessoa.nome));
-
-    const telefone = document.createElement("p");
-    const telefoneLink = criarWhatsApp(pessoa.telefone);
-    const telefoneLabel = document.createElement("strong");
-
-    telefoneLabel.textContent = "Telefone: ";
-    telefone.appendChild(telefoneLabel);
-
-    if (telefoneLink) {
-      const link = document.createElement("a");
-      link.href = telefoneLink;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = textoOuNaoInformado(pessoa.telefone);
-      telefone.appendChild(link);
-    } else {
-      telefone.appendChild(
-        document.createTextNode(textoOuNaoInformado(pessoa.telefone))
-      );
-    }
-
-    card.appendChild(telefone);
-
-    const igreja = document.createElement("p");
-    igreja.textContent = "Igreja do evangelizador: " +
-      textoOuNaoInformado(pessoa.igreja_evangelizador);
-    card.appendChild(igreja);
-
-    const dataAceite = pessoa.contato_respondido_em
-      ? new Date(pessoa.contato_respondido_em).toLocaleString("pt-BR")
-      : "Data não informada";
-
-    const data = document.createElement("p");
-    data.textContent = "Aceitou contato em: " + dataAceite;
-    card.appendChild(data);
-
-    adicionarTexto(card, "span", "acceptance-status " + classe, situacao);
-
-    mural.appendChild(card);
-  });
-}
   
 /* CARREGAR PESSOAS */
 async function carregarPessoas() {
@@ -795,9 +578,8 @@ async function carregarPessoas() {
 
   const { data, error } = await supabaseClient
     .from("pessoas_evangelizadas")
-   .select("codigo, grupo_pdf, nome, telefone, aceita_visita, igreja_frequentada, evangelizador, igreja_evangelizador, aceita_contato, contato_respondido_em")
+    .select("codigo, grupo_pdf, nome, telefone, aceita_visita, igreja_frequentada, evangelizador, igreja_evangelizador")
     .order("nome", { ascending: true });
-
   if (error) {
     console.error("Erro ao carregar pessoas:", error);
     pessoas = [];
@@ -815,7 +597,6 @@ async function carregarPessoas() {
 
  pessoas = data || [];
 atualizarRelatorio();
-await carregarMuralAceites();
 renderizarLista();
 }
 
@@ -1150,8 +931,7 @@ historyForm.addEventListener("submit", async event => {
   historyForm.reset();
   definirDataAtual();
   await carregarHistorico(pessoaAtual);
-  await carregarMuralAceites();
-});
+  });
 
 /* RESTAURAR SESSÃO */
 (async function iniciar() {
