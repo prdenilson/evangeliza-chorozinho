@@ -1,1 +1,565 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b4e">
+
+  <title>Evangeliza Chorozinho | COPAC</title>
+
+  <meta name="description" content="Uma comunicação do Evangeliza Chorozinho. Sua resposta é importante para nós.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #102b4e;
+      --azul-claro: #193c64;
+      --dourado: #c8a85d;
+      --dourado-claro: #e8d8ad;
+      --fundo: #f4f2ed;
+      --texto: #263447;
+      --muted: #667386;
+      --branco: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(200,168,93,.12), transparent 32%),
+        var(--fundo);
+      color: var(--texto);
+      font-family: "DM Sans", sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topo {
+      width: 100%;
+      background: var(--azul);
+      border-bottom: 4px solid var(--dourado);
+      padding: 20px 18px;
+    }
+
+    .topo-conteudo {
+      max-width: 1050px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: left;
+    }
+
+    .logo {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      background: white;
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .marca h1 {
+      color: white;
+      font-size: clamp(19px, 4vw, 27px);
+      letter-spacing: 1.5px;
+      font-weight: 800;
+    }
+
+    .marca p {
+      color: var(--dourado-claro);
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    main {
+      width: 100%;
+      max-width: 850px;
+      margin: 42px auto;
+      padding: 0 18px;
+      flex: 1;
+    }
+
+    .cartao {
+      background: var(--branco);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 14px 45px rgba(16,43,78,.10);
+      border: 1px solid rgba(200,168,93,.35);
+    }
+
+    .imagem-area {
+      height: 270px;
+      position: relative;
+      overflow: hidden;
+      background: var(--azul);
+    }
+
+    .imagem-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .imagem-area::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        0deg,
+        rgba(10,29,52,.77),
+        rgba(10,29,52,.05) 75%
+      );
+    }
+
+    .frase-imagem {
+      position: absolute;
+      z-index: 1;
+      bottom: 23px;
+      left: 28px;
+      right: 28px;
+      color: white;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(21px, 4vw, 30px);
+      text-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+
+    .conteudo {
+      padding: 38px 42px 42px;
+      text-align: center;
+    }
+
+    .etiqueta {
+      display: inline-block;
+      color: #8c6c2e;
+      background: #f5eedf;
+      padding: 8px 15px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+    }
+
+    .conteudo h2 {
+      color: var(--azul);
+      font-family: "Playfair Display", serif;
+      font-size: clamp(27px, 5vw, 36px);
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .mensagem {
+      max-width: 610px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .destaque {
+      color: var(--azul);
+      font-weight: 700;
+    }
+
+    .pergunta {
+      margin-top: 32px;
+      color: var(--azul);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .botoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 23px auto 0;
+      max-width: 590px;
+    }
+
+    button {
+      border: none;
+      min-height: 66px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(16,43,78,.15);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    .botao-sim {
+      background: var(--azul);
+      color: white;
+      border: 2px solid var(--azul);
+    }
+
+    .botao-nao {
+      background: white;
+      color: var(--azul);
+      border: 2px solid var(--dourado);
+    }
+
+    .aviso {
+      margin-top: 23px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #8490a0;
+    }
+
+    .resultado {
+      display: none;
+      max-width: 570px;
+      margin: 25px auto 0;
+      padding: 22px;
+      border-radius: 13px;
+      background: #edf4ee;
+      border: 1px solid #b8d4bd;
+      color: #245a34;
+      line-height: 1.7;
+    }
+
+    .resultado.erro {
+      background: #fff1ef;
+      border-color: #e9c1ba;
+      color: #922e20;
+    }
+
+    .resultado strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 24px 15px 30px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .rodape strong {
+      color: var(--azul);
+      letter-spacing: 1px;
+    }
+
+    .linha-dourada {
+      width: 55px;
+      height: 3px;
+      background: var(--dourado);
+      margin: 20px auto 0;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .topo {
+        padding: 16px 12px;
+      }
+
+      .logo {
+        width: 62px;
+        height: 62px;
+      }
+
+      .topo-conteudo {
+        gap: 12px;
+      }
+
+      .marca p {
+        font-size: 10px;
+        letter-spacing: 1px;
+      }
+
+      main {
+        margin: 24px auto;
+        padding: 0 12px;
+      }
+
+      .imagem-area {
+        height: 215px;
+      }
+
+      .frase-imagem {
+        left: 19px;
+        right: 19px;
+        bottom: 18px;
+      }
+
+      .conteudo {
+        padding: 30px 20px 34px;
+      }
+
+      .mensagem {
+        font-size: 15px;
+      }
+
+      .botoes {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        min-height: 61px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <img
+        src="logocopac.jpeg"
+        alt="Símbolo do COPAC"
+        class="logo"
+      >
+
+      <div class="marca">
+        <h1>EVANGELIZA CHOROZINHO</h1>
+        <p>COPAC • TODOS PELO REINO DE DEUS</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="cartao">
+
+      <div class="imagem-area">
+        <img
+          src="jesusteama.jpeg"
+          alt="Imagem da campanha Evangeliza Chorozinho"
+        >
+
+        <div class="frase-imagem">
+          Uma cidade. Muitas igrejas. Uma só missão.
+        </div>
+      </div>
+
+      <div class="conteudo">
+
+        <span class="etiqueta">UMA MENSAGEM PARA VOCÊ</span>
+
+        <h2>Queremos continuar em contato!</h2>
+
+        <p class="mensagem">
+          Olá! Foi muito bom conhecer você.
+          Estamos entrando em contato para saber se
+          <span class="destaque">podemos continuar mantendo contato</span>
+          e cultivando essa aproximação.
+          <br><br>
+          Sua resposta é importante para nós.
+          Queremos respeitar sua escolha e estar próximos
+          somente da maneira que você desejar.
+        </p>
+
+        <div class="linha-dourada"></div>
+
+        <p class="pergunta">
+          Você aceita continuar com o contato?
+        </p>
+
+        <div class="botoes" id="areaBotoes">
+
+          <button
+            type="button"
+            class="botao-sim"
+            id="botaoSim"
+            onclick="enviarResposta('sim')"
+          >
+            SIM, ACEITO CONTINUAR
+            COM O CONTATO
+          </button>
+
+          <button
+            type="button"
+            class="botao-nao"
+            id="botaoNao"
+            onclick="enviarResposta('nao')"
+          >
+            NÃO, PREFIRO NÃO
+            CONTINUAR COM O CONTATO
+          </button>
+
+        </div>
+
+        <div
+          class="resultado"
+          id="resultado"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <p class="aviso" id="aviso">
+          Sua resposta será encaminhada à equipe do
+          Evangeliza Chorozinho. Agradecemos por sua atenção!
+        </p>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <strong>COPAC • EVANGELIZA CHOROZINHO</strong>
+    <br>
+    Todos pelo Reino de Deus
+    <br>
+    Uma cidade • Muitas igrejas • Uma só missão
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // CONEXÃO COM O SUPABASE
+    const SUPABASE_URL =
+      "https://eohxevgnecbpdvzwsxaz.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
+
+    const cliente = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    // RECEBE O TOKEN INDIVIDUAL PELO LINK
+    const parametros = new URLSearchParams(
+      window.location.search
+    );
+
+    const token = parametros.get("token");
+
+    const areaBotoes = document.getElementById("areaBotoes");
+    const resultado = document.getElementById("resultado");
+    const aviso = document.getElementById("aviso");
+    const botaoSim = document.getElementById("botaoSim");
+    const botaoNao = document.getElementById("botaoNao");
+
+    function mostrarResultado(titulo, mensagem, erro = false) {
+      resultado.style.display = "block";
+      resultado.className = erro
+        ? "resultado erro"
+        : "resultado";
+
+      resultado.innerHTML = "";
+
+      const tituloElemento = document.createElement("strong");
+      tituloElemento.textContent = titulo;
+
+      const mensagemElemento = document.createElement("span");
+      mensagemElemento.textContent = mensagem;
+
+      resultado.appendChild(tituloElemento);
+      resultado.appendChild(mensagemElemento);
+
+      aviso.style.display = "none";
+    }
+
+    // VERIFICA SE O LINK POSSUI IDENTIFICADOR
+    if (!token) {
+      areaBotoes.style.display = "none";
+
+      mostrarResultado(
+        "Link incompleto",
+        "Este link não possui o identificador necessário para registrar sua resposta. Entre em contato com a equipe do Evangeliza Chorozinho.",
+        true
+      );
+    }
+
+    // ENVIA A RESPOSTA PARA O SUPABASE
+    async function enviarResposta(resposta) {
+      if (!token) {
+        return;
+      }
+
+      botaoSim.disabled = true;
+      botaoNao.disabled = true;
+
+      botaoSim.textContent = "REGISTRANDO...";
+      botaoNao.textContent = "AGUARDE...";
+
+      resultado.style.display = "none";
+
+      try {
+        const { data, error } = await cliente.rpc(
+          "registrar_resposta_contato",
+          {
+            p_token: token,
+            p_resposta: resposta
+          }
+        );
+
+        if (error) {
+          throw error;
+        }
+
+        if (!data || data.sucesso !== true) {
+          throw new Error(
+            data?.mensagem || "Não foi possível registrar sua resposta."
+          );
+        }
+
+        areaBotoes.style.display = "none";
+
+        if (resposta === "sim") {
+          mostrarResultado(
+            "Obrigado por sua resposta!",
+            "Sua decisão foi registrada. Ficamos felizes em continuar em contato com você!"
+          );
+        } else {
+          mostrarResultado(
+            "Sua resposta foi registrada.",
+            "Agradecemos por nos responder. Respeitamos sua decisão e desejamos que Deus abençoe sua vida!"
+          );
+        }
+
+      } catch (erro) {
+        console.error("Erro ao registrar resposta:", erro);
+
+        botaoSim.disabled = false;
+        botaoNao.disabled = false;
+
+        botaoSim.textContent =
+          "SIM, ACEITO CONTINUAR COM O CONTATO";
+
+        botaoNao.textContent =
+          "NÃO, PREFIRO NÃO CONTINUAR COM O CONTATO";
+
+        mostrarResultado(
+          "Não foi possível registrar sua resposta.",
+          "Verifique sua conexão com a internet e tente novamente. Se o problema continuar, entre em contato com a equipe.",
+          true
+        );
+      }
+    }
+  </script>
+
+</body>
+</html>
+
