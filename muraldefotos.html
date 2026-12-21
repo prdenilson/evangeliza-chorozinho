@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -195,6 +194,36 @@
             transition: transform .4s;
         }
 
+        .album-cover-pastores {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+            background: linear-gradient(135deg, #17365d 0%, #244b78 55%, #a58a54 100%);
+            padding: 25px;
+        }
+
+        .album-cover-pastores .cover-symbol {
+            font-size: 58px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .album-cover-pastores .cover-title {
+            font-family: Georgia, serif;
+            font-size: 25px;
+            line-height: 1.25;
+        }
+
+        .album-cover-pastores .cover-subtitle {
+            margin-top: 8px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f5e9d0;
+        }
+
         .album-card:hover .album-cover img {
             transform: scale(1.04);
         }
@@ -242,7 +271,7 @@
             background: #244b78;
         }
 
-        /* GALERIA */
+        /* GALERIA DE FOTOS */
 
         .gallery-section {
             display: none;
@@ -329,7 +358,7 @@
             background: #244b78;
         }
 
-        /* MENSAGENS DA GALERIA */
+        /* ÁLBUM VAZIO */
 
         .empty-gallery {
             max-width: 620px;
@@ -632,6 +661,8 @@
 
             <div class="album-grid">
 
+                <!-- PRIMEIRO ÁLBUM -->
+
                 <article class="album-card">
 
                     <div class="album-cover">
@@ -660,18 +691,59 @@
                         <button
                             class="open-album"
                             type="button"
-                            onclick="abrirAlbum()"
+                            onclick="abrirAlbum('Evangeliza Chorozinho', 'evangeliza-chorozinho')"
                         >
                             📷 &nbsp; ABRIR ÁLBUM
                         </button>
 
                     </div>
+
+                </article>
+
+                <!-- SEGUNDO ÁLBUM -->
+
+                <article class="album-card">
+
+                    <div class="album-cover album-cover-pastores">
+                        <div>
+                            <div class="cover-symbol" aria-hidden="true">🤝</div>
+                            <div class="cover-title">Encontro de Pastores</div>
+                            <div class="cover-subtitle">Comunhão e unidade</div>
+                        </div>
+                    </div>
+
+                    <div class="album-content">
+
+                        <span class="album-tag">
+                            REGISTRO DE EVENTO
+                        </span>
+
+                        <h3>
+                            Encontro de Pastores
+                        </h3>
+
+                        <p>
+                            Registros de comunhão, parceria e momentos
+                            especiais vividos entre os pastores.
+                        </p>
+
+                        <button
+                            class="open-album"
+                            type="button"
+                            onclick="abrirAlbum('Encontro de Pastores', 'encontro-pastores')"
+                        >
+                            📷 &nbsp; ABRIR ÁLBUM
+                        </button>
+
+                    </div>
+
                 </article>
 
             </div>
+
         </section>
 
-        <!-- GALERIA EVANGELIZA -->
+        <!-- GALERIA DE FOTOGRAFIAS -->
 
         <section class="gallery-section" id="galeria">
 
@@ -681,7 +753,7 @@
                     ÁLBUM DE FOTOGRAFIAS
                 </span>
 
-                <h2>
+                <h2 id="galleryTitle">
                     Evangeliza Chorozinho
                 </h2>
 
@@ -818,21 +890,27 @@
 
     const BUCKET = "mural-copac";
 
-    const PASTA = "evangeliza-chorozinho";
-
     const supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_ANON_KEY
     );
 
-    // LISTA DE FOTOGRAFIAS
+    // O álbum escolhido determina a pasta consultada no Supabase.
 
-    let fotosEvangeliza = [];
+    let pastaAtual = "";
+    let nomeAlbumAtual = "";
+    let fotosAlbum = [];
 
 
-    // ABRIR ÁLBUM E BUSCAR AS FOTOGRAFIAS
+    // ABRIR O ÁLBUM ESCOLHIDO
 
-    async function abrirAlbum() {
+    async function abrirAlbum(nomeAlbum, pasta) {
+
+        nomeAlbumAtual = nomeAlbum;
+        pastaAtual = pasta;
+        fotosAlbum = [];
+
+        document.getElementById("galleryTitle").textContent = nomeAlbumAtual;
 
         document.getElementById("galeria").classList.add("active");
 
@@ -847,7 +925,7 @@
     }
 
 
-    // BUSCAR FOTOGRAFIAS NO SUPABASE
+    // BUSCAR AS FOTOGRAFIAS DA PASTA SELECIONADA
 
     async function carregarFotos() {
 
@@ -868,7 +946,7 @@
         const { data, error } = await supabaseClient
             .storage
             .from(BUCKET)
-            .list(PASTA, {
+            .list(pastaAtual, {
                 limit: 1000,
                 sortBy: {
                     column: "created_at",
@@ -890,7 +968,7 @@
 
         }
 
-        fotosEvangeliza = (data || [])
+        fotosAlbum = (data || [])
 
             .filter(arquivo =>
                 arquivo.id &&
@@ -899,7 +977,7 @@
 
             .map(arquivo => {
 
-                const caminho = `${PASTA}/${arquivo.name}`;
+                const caminho = `${pastaAtual}/${arquivo.name}`;
 
                 const { data: urlData } = supabaseClient
                     .storage
@@ -908,7 +986,7 @@
 
                 return {
                     arquivo: urlData.publicUrl,
-                    legenda: "Evangeliza Chorozinho"
+                    legenda: nomeAlbumAtual
                 };
 
             });
@@ -918,7 +996,7 @@
     }
 
 
-    // VOLTAR AOS ÁLBUNS
+    // VOLTAR À LISTA DE ÁLBUNS
 
     function fecharAlbum() {
 
@@ -938,7 +1016,7 @@
     }
 
 
-    // MONTAR GALERIA
+    // MONTAR A GALERIA DO ÁLBUM ESCOLHIDO
 
     function montarGaleria() {
 
@@ -948,7 +1026,7 @@
 
         grid.innerHTML = "";
 
-        if (fotosEvangeliza.length === 0) {
+        if (fotosAlbum.length === 0) {
 
             empty.style.display = "block";
 
@@ -964,7 +1042,7 @@
 
         empty.style.display = "none";
 
-        fotosEvangeliza.forEach((foto, index) => {
+        fotosAlbum.forEach((foto, index) => {
 
             const card = document.createElement("article");
 
@@ -1023,7 +1101,7 @@
 
     function abrirFoto(index) {
 
-        const foto = fotosEvangeliza[index];
+        const foto = fotosAlbum[index];
 
         if (!foto) return;
 
