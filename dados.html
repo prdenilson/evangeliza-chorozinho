@@ -457,7 +457,11 @@ button {cursor:pointer}
 /* CONFIGURAÇÃO DO SUPABASE */
 const SUPABASE_URL = "https://eohxevgnecbpdvzwsxaz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mwUIe3uiBtXgeu5o_k3pXQ_1OJIVwr8";
-const ADMIN_ID = "6054df29-1857-4606-b4e5-8ce54d427ec7";
+const ADMIN_IDS = [
+  "6054df29-1857-4606-b4e5-8ce54d427ec7",
+  "e20b3b15-4104-426b-958c-75403e91c1ed",
+  "7d7dfc78-5f1f-42ff-8f5e-a07c913a3efb"
+];
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -860,8 +864,8 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
 async function abrirAplicacao(session) {
   if (!session || !session.user) return;
 
-  if (session.user.id !== ADMIN_ID) {
-    await supabaseClient.auth.signOut();
+if (!ADMIN_IDS.includes(session.user.id)) {
+  await supabaseClient.auth.signOut();
     loginView.classList.remove("hidden");
     appView.classList.add("hidden");
     document.getElementById("loginError").textContent =
